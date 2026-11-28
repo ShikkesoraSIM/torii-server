@@ -222,19 +222,40 @@ class BeatmapsetFetcher(BaseFetcher):
 
     async def _search_via_osu_direct(self, params: dict) -> dict:
         """Search beatmapsets via osu.direct community mirror (v2 compatible)."""
+        status_map = {
+            "graveyard": -2,
+            "wip": -1,
+            "pending": 0,
+            "ranked": 1,
+            "approved": 2,
+            "qualified": 3,
+            "loved": 4,
+        }
         query_params: dict[str, object] = {}
         if params.get("q"):
             query_params["q"] = params["q"]
         if params.get("m") is not None:
-            query_params["mode"] = params["m"]
-        if params.get("s") is not None:
-            query_params["status"] = params["s"]
+            try:
+                query_params["mode"] = int(params["m"])
+            except (TypeError, ValueError):
+                pass
+        raw_status = params.get("s")
+        if raw_status is not None:
+            s_str = str(raw_status).strip().lower()
+            if s_str in status_map:
+                query_params["status"] = status_map[s_str]
+            else:
+                try:
+                    query_params["status"] = int(s_str)
+                except ValueError:
+                    pass
         offset = int(params.get("cursor[offset]") or params.get("offset") or 0)
         amount = 50
         query_params["offset"] = offset
         query_params["amount"] = amount
 
-        async with AsyncClient(timeout=15.0) as client:
+        headers = {"User-Agent": "ToriiBeatmapFetcher/1.0 (+https://lazer.shikkesora.com)"}
+        async with AsyncClient(timeout=15.0, headers=headers) as client:
             resp = await client.get("https://osu.direct/api/v2/search", params=query_params)
             resp.raise_for_status()
             raw = resp.json()
