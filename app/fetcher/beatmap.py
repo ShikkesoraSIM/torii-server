@@ -265,26 +265,14 @@ class BeatmapFetcher(BaseFetcher):
         # mirrors fail.
         beatconnect_payload = await self._get_beatmap_from_beatconnect(beatmap_id, beatmap_checksum)
         if beatconnect_payload is not None:
-            await self._enrich_beatmap_with_osu_direct_checksum(beatconnect_payload)
+            await self._enrich_beatmap_with_osu_direct_checksum(beatmap_payload=beatconnect_payload)
             return adapter.validate_python(self._inject_torii_defaults(beatconnect_payload))  # pyright: ignore[reportReturnType]
 
-        try:
-            primary_payload = await self.request_api(
-                "https://osu.ppy.sh/api/v2/beatmaps/lookup",
-                params=params,
-            )
-            return adapter.validate_python(self._inject_torii_defaults(primary_payload))  # pyright: ignore[reportReturnType]
-        except Exception as e:
-            logger.warning(
-                "Primary beatmap lookup failed for id={} md5={} ({})",
-                beatmap_id,
-                beatmap_checksum,
-                e,
-            )
-            fallback = await self._get_beatmap_from_osu_direct(beatmap_id, beatmap_checksum)
-            if fallback is not None:
-                return fallback
-            raise
+        fallback = await self._get_beatmap_from_osu_direct(beatmap_id, beatmap_checksum)
+        if fallback is not None:
+            return fallback
+
+        raise ValueError(f"Beatmap lookup failed on all mirrors for id={beatmap_id} md5={beatmap_checksum}")
 
     async def _enrich_beatmap_with_osu_direct_checksum(self, beatmap_payload: dict) -> None:
         """Fill in `checksum` on a single BeatConnect-sourced beatmap dict.

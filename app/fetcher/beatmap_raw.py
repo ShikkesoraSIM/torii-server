@@ -15,13 +15,10 @@ from httpx import AsyncClient, HTTPError, HTTPStatusError, Limits
 import redis.asyncio as redis
 
 urls = [
-    "https://osu.direct/api/osu/{beatmap_id}",        # osu.direct
-    "https://b.ppy.sh/osu/{beatmap_id}",              # old bancho endpoint
-    "https://osu.ppy.sh/osu/{beatmap_id}",            # official (rate limited — last resort)
-    "https://old.ppy.sh/osu/{beatmap_id}",            # legacy official fallback
+    "https://osu.direct/api/osu/{beatmap_id}",        # osu.direct community mirror
 ]
-FAST_RAW_URLS = urls[:2]
-OFFICIAL_RAW_URLS = urls[2:]
+FAST_RAW_URLS = urls
+OFFICIAL_RAW_URLS: list[str] = []
 
 logger = fetcher_logger("BeatmapRawFetcher")
 
@@ -264,8 +261,6 @@ class BeatmapRawFetcher(BaseFetcher):
             candidates.extend(download_service.get_download_urls(beatmapset_id, no_video=True, is_china=True))
         except Exception as e:
             logger.debug(f"Could not load beatmap download service URLs: {e}")
-
-        candidates.append(f"https://osu.ppy.sh/beatmapsets/{beatmapset_id}/download?noVideo=1")
 
         # Keep order and remove duplicates.
         deduped: list[str] = []

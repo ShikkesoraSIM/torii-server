@@ -357,7 +357,7 @@ async def get_user_avatar(session: Database, user_id: int):
     a Torii placeholder (this is what the old pre-Torii-fallback behaviour did)."""
     user = await session.get(User, user_id)
     if user is None:
-        return RedirectResponse(f"https://a.ppy.sh/{user_id}")
+        return RedirectResponse(User.torii_default_avatar_url(user_id))
 
     url = user.avatar_url
     if not url or url == User.DEFAULT_AVATAR_URL:

@@ -215,47 +215,38 @@ class BeatmapsetFetcher(BaseFetcher):
         beatconnect_payload = await self._get_beatmapset_from_beatconnect(beatmap_set_id)
         if beatconnect_payload is not None:
             await self._enrich_set_with_osu_direct_checksums(beatmap_set_id, beatconnect_payload)
-            await self._enrich_missing_checksums_from_api(beatmap_set_id, beatconnect_payload)
-            # el espejo tampoco sabe nada de nuestros campos: sin esto la validacion
-            # rebota y la pagina del set devuelve 500.
             beatconnect_payload = self._ensure_local_flags(beatconnect_payload)
             return adapter.validate_python(beatconnect_payload)  # pyright: ignore[reportReturnType]
 
-        try:
-            payload = await self.request_api(f"https://osu.ppy.sh/api/v2/beatmapsets/{beatmap_set_id}")
-            payload = self._ensure_local_flags(payload)
-            return adapter.validate_python(payload)  # pyright: ignore[reportReturnType]
-        except Exception as e:
-            logger.warning(
-                "Both BeatConnect and osu! API failed for beatmapset {}: {}",
-                beatmap_set_id,
-                e,
-            )
-            raise
+        raise ValueError(f"Beatmapset {beatmap_set_id} not available on community mirrors")
 
-    async def _enrich_missing_checksums_from_api(self, beatmap_set_id: int, payload: dict) -> None:
-        missing = {
-            beatmap["id"]: beatmap
-            for beatmap in payload.get("beatmaps") or []
-            if isinstance(beatmap, dict) and beatmap.get("id") and not beatmap.get("checksum")
+    async def _search_via_osu_direct(self, params: dict) -> dict:
+        """Search beatmapsets via osu.direct community mirror (v2 compatible)."""
+        query_params: dict[str, object] = {}
+        if params.get("q"):
+            query_params["q"] = params["q"]
+        if params.get("m") is not None:
+            query_params["mode"] = params["m"]
+        if params.get("s") is not None:
+            query_params["status"] = params["s"]
+        offset = int(params.get("cursor[offset]") or params.get("offset") or 0)
+        amount = 50
+        query_params["offset"] = offset
+        query_params["amount"] = amount
+
+        async with AsyncClient(timeout=15.0) as client:
+            resp = await client.get("https://osu.direct/api/v2/search", params=query_params)
+            resp.raise_for_status()
+            raw = resp.json()
+
+        beatmapsets = raw if isinstance(raw, list) else (raw.get("beatmapsets") or [])
+        next_cursor = {"offset": str(offset + len(beatmapsets))} if len(beatmapsets) >= amount else None
+        return {
+            "beatmapsets": beatmapsets,
+            "total": len(beatmapsets),
+            "search": {"sort": params.get("sort", "ranked_desc")},
+            "cursor": next_cursor,
         }
-        if not missing:
-            return
-
-        try:
-            # el mirror puede tener diffs nuevas que osu.direct todavia no indexo.
-            response = await self.request_api(f"https://osu.ppy.sh/api/v2/beatmapsets/{beatmap_set_id}")
-            if response.get("id") != beatmap_set_id:
-                return
-
-            for beatmap in response.get("beatmaps") or []:
-                if not isinstance(beatmap, dict) or not beatmap.get("checksum"):
-                    continue
-                target = missing.get(beatmap.get("id"))
-                if target is not None:
-                    target["checksum"] = beatmap["checksum"]
-        except Exception as error:
-            logger.warning("Could not fill missing checksums for set {}: {}", beatmap_set_id, error)
 
     async def _enrich_set_with_osu_direct_checksums(
         self,
@@ -382,10 +373,7 @@ class BeatmapsetFetcher(BaseFetcher):
         elif query.cursor_string:
             params["cursor_string"] = query.cursor_string
 
-        api_response = await self.request_api(
-            "https://osu.ppy.sh/api/v2/beatmapsets/search",
-            params=params,
-        )
+        api_response = await self._search_via_osu_direct(params)
         for beatmapset in api_response.get("beatmapsets") or []:
             if isinstance(beatmapset, dict):
                 self._ensure_local_flags(beatmapset)
@@ -473,10 +461,7 @@ class BeatmapsetFetcher(BaseFetcher):
             for k, v in cursor.items():
                 params[f"cursor[{k}]"] = v
 
-            api_response = await self.request_api(
-                "https://osu.ppy.sh/api/v2/beatmapsets/search",
-                params=params,
-            )
+            api_response = await self._search_via_osu_direct(params)
             for beatmapset in api_response.get("beatmapsets") or []:
                 if isinstance(beatmapset, dict):
                     self._ensure_local_flags(beatmapset)
@@ -526,10 +511,7 @@ class BeatmapsetFetcher(BaseFetcher):
                 for own in ("is_local", "ai", "hide_local", "hide_ai"):
                     params.pop(own, None)
 
-                api_response = await self.request_api(
-                    "https://osu.ppy.sh/api/v2/beatmapsets/search",
-                    params=params,
-                )
+                api_response = await self._search_via_osu_direct(params)
 
                 if api_response.get("cursor"):
                     cursor_dict = api_response["cursor"]

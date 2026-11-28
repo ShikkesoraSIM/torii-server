@@ -14,7 +14,7 @@ async def create_banchobot():
         if not is_exist:
             banchobot = User(
                 username="BanchoBot",
-                email="banchobot@ppy.sh",
+                email="bot@shikkesora.com",
                 is_bot=True,
                 pw_bcrypt="0",
                 id=BANCHOBOT_ID,

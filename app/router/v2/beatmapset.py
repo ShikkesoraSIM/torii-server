@@ -1361,7 +1361,7 @@ async def proxy_beatmapset_cover(
         pass
 
     candidates = [
-        f"https://assets.ppy.sh/beatmaps/{beatmapset_id}/covers/{clean_name}",
+        f"https://cdn.sayobot.cn:25225/beatmaps/{beatmapset_id}/covers/{clean_name}",
         f"https://cdn.sayobot.cn:25225/beatmaps/{beatmapset_id}/covers/cover.jpg",
     ]
     client = _get_cover_http_client()

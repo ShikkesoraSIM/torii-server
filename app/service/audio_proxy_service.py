@@ -65,10 +65,9 @@ class AudioProxyService:
             logger.error(f"Error caching beatmapset audio: {e}")
 
     async def fetch_beatmapset_audio(self, beatmapset_id: int) -> tuple[bytes, str]:
-        """从osu!官方获取beatmapset音频预览"""
+        """Fetch beatmapset audio preview from community mirror."""
         try:
-            # 构建 osu! 官方预览音频 URL
-            preview_url = f"https://b.ppy.sh/preview/{beatmapset_id}.mp3"
+            preview_url = f"https://cdn.sayobot.cn:25225/preview/{beatmapset_id}.mp3"
             logger.info(f"Fetching beatmapset audio from: {preview_url}")
 
             response = await self.http_client.get(preview_url)
