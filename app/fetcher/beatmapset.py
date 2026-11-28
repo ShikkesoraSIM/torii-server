@@ -261,6 +261,10 @@ class BeatmapsetFetcher(BaseFetcher):
             raw = resp.json()
 
         beatmapsets = raw if isinstance(raw, list) else (raw.get("beatmapsets") or [])
+        for b in beatmapsets:
+            if isinstance(b, dict):
+                b.setdefault("genre_id", (b.get("genre") or {}).get("id") or 1)
+                b.setdefault("language_id", (b.get("language") or {}).get("id") or 1)
         next_cursor = {"offset": str(offset + len(beatmapsets))} if len(beatmapsets) >= amount else None
         return {
             "beatmapsets": beatmapsets,
