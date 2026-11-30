@@ -15,6 +15,7 @@ from app.database.user import User
 from app.database.user_login_log import UserLoginLog
 from app.database.verification import LoginSession, TrustedDevice
 from app.database.statistics import UserStatistics
+from app.database.torii_sub_profile import ToriiSubProfile
 from app.log import log
 from app.models.mods import APIMod
 from app.utils import utcnow
@@ -148,6 +149,24 @@ class SuspiciousAlertService:
         return AlertResult(created=True, alert=alert)
 
     @staticmethod
+    async def _unrelated_peers(session: AsyncSession, user_id: int | None, peers: Iterable[int]) -> list[int]:
+        ids = sorted(set(peers))
+        if not ids:
+            return []
+        lookup = ids if user_id is None else [user_id, *ids]
+        roots = dict((await session.exec(
+            select(ToriiSubProfile.profile_user_id, ToriiSubProfile.master_user_id)
+            .where(col(ToriiSubProfile.profile_user_id).in_(lookup))
+        )).all())
+        own_root = roots.get(user_id, user_id) if user_id is not None else None
+        representatives: dict[int, int] = {}
+        for peer in ids:
+            root = roots.get(peer, peer)
+            if root != own_root:
+                representatives.setdefault(root, peer)
+        return list(representatives.values())
+
+    @staticmethod
     async def _distinct_other_users_by_ip(
         session: AsyncSession,
         ip_address: str,
@@ -192,7 +211,7 @@ class SuspiciousAlertService:
         ).all()
         _consume(device_rows)
 
-        return sorted(seen)[:limit]
+        return (await SuspiciousAlertService._unrelated_peers(session, exclude_user_id, seen))[:limit]
 
     @staticmethod
     async def _distinct_other_users_by_web_uuid(
@@ -226,7 +245,7 @@ class SuspiciousAlertService:
         ).all()
         _consume(device_rows)
 
-        return sorted(seen)[:limit]
+        return (await SuspiciousAlertService._unrelated_peers(session, exclude_user_id, seen))[:limit]
 
     @classmethod
     async def _distinct_other_users_by_hwid(
@@ -261,7 +280,7 @@ class SuspiciousAlertService:
             except Exception as e:
                 logger.debug(f"Failed to query MySQL for registration_hwid: {e}")
 
-        return sorted(seen)[:limit]
+        return (await cls._unrelated_peers(session, exclude_user_id, seen))[:limit]
 
     @staticmethod
     async def _usernames_for_ids(session: AsyncSession, user_ids: list[int]) -> list[str]:
@@ -355,6 +374,9 @@ class SuspiciousAlertService:
             if user.id in ignored_user_ids or getattr(user, "is_admin", False):
                 return AlertResult(created=False)
 
+            peer_ids = await cls._unrelated_peers(session, user.id, peer_ids)
+            if not peer_ids:
+                return AlertResult(created=False)
             related_users = await cls._usernames_for_ids(session, peer_ids)
             fingerprint = cls._fingerprint(
                 "hwid_activity",
