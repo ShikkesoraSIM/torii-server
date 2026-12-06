@@ -94,6 +94,12 @@ from .torii_replay_render import ToriiReplayRender
 from .torii_mapperatorinator_preset import ToriiMapperatorinatorPreset
 from .torii_score_note import ToriiScoreNote
 from .team import Team, TeamMember, TeamRequest, TeamResp
+from .torii_collections import (
+    ToriiCollection,
+    ToriiCollectionDownload,
+    ToriiCollectionItem,
+    ToriiCollectionLike,
+)
 from .torii_gifts import ToriiGift
 from .torii_hiccup_report import ToriiHiccupReport
 from .torii_settings_telemetry import ToriiSettingsTelemetry
