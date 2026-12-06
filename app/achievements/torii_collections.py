@@ -34,6 +34,7 @@ if TYPE_CHECKING:
 FIRST_UPLOAD_THRESHOLD = 1
 ARCHIVIST_UPLOAD_THRESHOLD = 15
 ARCHIVIST_DOWNLOAD_THRESHOLD = 30
+COLLECTION_MEDALS_ENABLED = False
 
 _SERVER_BASE = str(settings.server_url).rstrip("/")
 
@@ -61,10 +62,14 @@ async def _never_from_score(session: AsyncSession, score: Score, beatmap: Beatma
     return False
 
 
-MEDALS: Medals = {
-    MEDAL_FIRST_COLLECTION: _never_from_score,
-    MEDAL_GRAND_ARCHIVIST: _never_from_score,
-}
+MEDALS: Medals = (
+    {
+        MEDAL_FIRST_COLLECTION: _never_from_score,
+        MEDAL_GRAND_ARCHIVIST: _never_from_score,
+    }
+    if COLLECTION_MEDALS_ENABLED
+    else {}
+)
 
 
 async def get_family_user_ids(session: AsyncSession, user_id: int) -> tuple[int, list[int]]:
@@ -93,6 +98,9 @@ async def award_collection_medals(
     Always persists UserAchievement, Event, and Torii Points on the Main account (master_user_id).
     Takes plain actor_id: int and never reads ORM attributes after commit() to stay 100% async-safe.
     """
+    if not COLLECTION_MEDALS_ENABLED:
+        return []
+
     from app.database.user import User
 
     master_id, family_ids = await get_family_user_ids(session, actor_id)
