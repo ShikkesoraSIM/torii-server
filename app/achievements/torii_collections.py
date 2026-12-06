@@ -34,26 +34,26 @@ if TYPE_CHECKING:
 FIRST_UPLOAD_THRESHOLD = 1
 ARCHIVIST_UPLOAD_THRESHOLD = 15
 ARCHIVIST_DOWNLOAD_THRESHOLD = 30
-COLLECTION_MEDALS_ENABLED = False
+COLLECTION_MEDALS_ENABLED = True
 
-_SERVER_BASE = str(settings.server_url).rstrip("/")
+_WEB_BASE = str(settings.web_url).rstrip("/")
 
 MEDAL_FIRST_COLLECTION = Achievement(
     id=137,
     name="Curator's Debut",
     desc="Your first shelf is open to the world.",
-    assets_id="all-torii-collection-first",
-    medal_url=f"{_SERVER_BASE}/file/medals/all-torii-collection-first.png",
-    medal_url2x=f"{_SERVER_BASE}/file/medals/all-torii-collection-first@2x.png",
+    assets_id="torii-collection-first",
+    medal_url=f"{_WEB_BASE}/image/achievement_images/torii-collection-first.png",
+    medal_url2x=f"{_WEB_BASE}/image/achievement_images/torii-collection-first@2x.png",
 )
 
 MEDAL_GRAND_ARCHIVIST = Achievement(
     id=138,
     name="Grand Archivist",
     desc="Collecting, collectionism... collectionate? You might have a problem.",
-    assets_id="all-torii-collection-archivist",
-    medal_url=f"{_SERVER_BASE}/file/medals/all-torii-collection-archivist.png",
-    medal_url2x=f"{_SERVER_BASE}/file/medals/all-torii-collection-archivist@2x.png",
+    assets_id="torii-secret-collection-archivist",
+    medal_url=f"{_WEB_BASE}/image/achievement_images/torii-secret-collection-archivist.png",
+    medal_url2x=f"{_WEB_BASE}/image/achievement_images/torii-secret-collection-archivist@2x.png",
 )
 
 
