@@ -14,6 +14,7 @@ from . import (  # noqa: F401
     tags,
     torii_collections,
     torii_comfort_pick,
+    torii_duels,
     torii_gifts,
     torii_hiccup_reports,
     torii_mapperatorinator,

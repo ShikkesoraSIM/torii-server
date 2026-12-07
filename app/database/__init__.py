@@ -100,6 +100,11 @@ from .torii_collections import (
     ToriiCollectionItem,
     ToriiCollectionLike,
 )
+from .torii_duels import (
+    ToriiDuelMatch,
+    ToriiDuelPool,
+    ToriiDuelPoolSlot,
+)
 from .torii_gifts import ToriiGift
 from .torii_hiccup_report import ToriiHiccupReport
 from .torii_settings_telemetry import ToriiSettingsTelemetry
@@ -204,6 +209,9 @@ __all__ = [
     "TeamRequest",
     "TeamResp",
     "ToriiBriefingRadarSnapshot",
+    "ToriiDuelMatch",
+    "ToriiDuelPool",
+    "ToriiDuelPoolSlot",
     "TotalScoreBestScore",
     "TotpKeys",
     "TrustedDevice",
