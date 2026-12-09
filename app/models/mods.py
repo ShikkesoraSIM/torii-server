@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 from typing import Any, Literal, NotRequired, TypedDict
 
 from app.config import settings as app_settings
@@ -514,6 +515,30 @@ def _mods_can_get_pp(ruleset_id: int, mods: list[APIMod], ranked_mods: RankedMod
             return False
         # Hard safety rule for mania: DA with OD <= 6 is always non-pp, even if
         # ranked_mods.json is permissive (e.g. generated with enable-all).
+        # Torii security rule: allow DA Extended Limits within real official client
+        # slider bounds, while hard-blocking impossible API payloads (e.g. CS=44,
+        # AR=20, HP=20, NaN/inf) and negative AR (< 0, e.g. AR=-10 reading/DF PP exploit).
+        if mod["acronym"] == "DA":
+            da_cfg = mod.get("settings") or {}
+            if not isinstance(da_cfg, dict):
+                return False
+            for _k in ("circle_size", "approach_rate", "drain_rate", "overall_difficulty", "scroll_speed"):
+                _v = da_cfg.get(_k)
+                if _v is None:
+                    continue
+                if isinstance(_v, bool) or not isinstance(_v, (int, float)) or not math.isfinite(_v):
+                    return False
+                if _k == "scroll_speed":
+                    if _v < 0.25 or _v > 4.0:
+                        return False
+                elif _k == "overall_difficulty" and ruleset_id == 3:
+                    # Mania Extended Limits reaches OD 15; OD <= 6 remains unranked.
+                    if _v <= 6 or _v > 15:
+                        return False
+                else:
+                    # Standard/Taiko/Catch: CS, HP, OD, and AR must stay within [0, 11] (AR < 0 blocked).
+                    if _v < 0 or _v > 11:
+                        return False
         if ruleset_id == 3 and mod["acronym"] == "DA":
             od_value = mod.get("settings", {}).get("overall_difficulty")
             if isinstance(od_value, (int, float)) and od_value <= 6:

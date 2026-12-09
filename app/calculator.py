@@ -169,6 +169,79 @@ def _beatmap_cs_od_from_raw(raw: str) -> tuple[float, float]:
     return cs, od
 
 
+DEFLATE_LOW_AR_THRESHOLD = 6.0
+DEFLATE_LOW_AR_PP_MULTIPLIER = 0.40
+
+
+def _beatmap_ar_from_raw(raw: str) -> float:
+    """Read base ApproachRate from raw .osu text (falling back to OverallDifficulty per .osu spec)."""
+    ar: float | None = None
+    od: float = 5.0
+    in_diff = False
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            in_diff = line == "[Difficulty]"
+            continue
+        if not in_diff:
+            continue
+        if line.startswith("ApproachRate:"):
+            try:
+                ar = float(line.split(":", 1)[1])
+            except ValueError:
+                pass
+        elif line.startswith("OverallDifficulty:"):
+            try:
+                od = float(line.split(":", 1)[1])
+            except ValueError:
+                pass
+    return ar if ar is not None else od
+
+
+def effective_ar_with_mods(base_ar: float, mods: list[dict] | None) -> float:
+    """Compute final effective Approach Rate after EZ/HR/DA and DT/NC/HT/DC clock rate."""
+    ar = float(base_ar)
+    rate = 1.0
+    for mod in mods or ():
+        acr = (mod.get("acronym") or "").upper()
+        cfg = mod.get("settings") or {}
+        if acr == "EZ":
+            ar *= 0.5
+        elif acr == "HR":
+            ar = min(10.0, ar * 1.4)
+        elif acr == "DA":
+            da_ar = cfg.get("approach_rate")
+            if da_ar is not None and not isinstance(da_ar, bool):
+                try:
+                    ar = float(da_ar)
+                except (TypeError, ValueError):
+                    pass
+        elif acr in {"DT", "NC"}:
+            sc = cfg.get("speed_change")
+            rate *= float(sc) if sc is not None else 1.5
+        elif acr in {"HT", "DC"}:
+            sc = cfg.get("speed_change")
+            rate *= float(sc) if sc is not None else 0.75
+
+    preempt = (1800.0 - 120.0 * ar) if ar <= 5.0 else (1200.0 - 150.0 * (ar - 5.0))
+    if rate > 0:
+        preempt /= rate
+    if preempt >= 1200.0:
+        return (1800.0 - preempt) / 120.0
+    return 5.0 + (1200.0 - preempt) / 150.0
+
+
+def deflate_low_ar_pp_multiplier(base_mode: GameMode, mods: list[dict] | None, base_ar: float) -> float:
+    """Return 0.40 when Deflate (DF) is played on standard-family modes with final AR < 6."""
+    if base_mode != GameMode.OSU:
+        return 1.0
+    if not any((m.get("acronym") or "").upper() == "DF" for m in (mods or ())):
+        return 1.0
+    if effective_ar_with_mods(base_ar, mods) < DEFLATE_LOW_AR_THRESHOLD:
+        return DEFLATE_LOW_AR_PP_MULTIPLIER
+    return 1.0
+
+
 async def calculate_pp(
     score: "Score",
     beatmap: str,
@@ -259,6 +332,14 @@ async def calculate_pp(
         (m.get("acronym") or "").upper() == "NR" for m in (score.mods or [])
     ):
         pp *= 0.85
+
+    # Torii: Deflate (DF) alters low-AR reading (giant notes shrink into place as a
+    # timing cue), so standard-family plays with effective final AR < 6 award 40% PP.
+    if base_mode == GameMode.OSU and pp > 0:
+        base_ar = _beatmap_ar_from_raw(beatmap)
+        df_mult = deflate_low_ar_pp_multiplier(base_mode, score.mods, base_ar)
+        if df_mult != 1.0:
+            pp *= df_mult
 
     # Torii: nerf por pausar en medio de la play. pausar deja descansar en las
     # partes dificiles, asi que cada pausa se come un 7% del pp (compuesto, sin
