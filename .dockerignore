@@ -3,3 +3,5 @@
 .vscode/
 storage/
 replays/
+tools/otd_decompiler/bin/
+tools/otd_decompiler/obj/

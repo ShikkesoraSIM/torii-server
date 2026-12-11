@@ -676,7 +676,7 @@ async def _bulk_reanalyze_worker(
         },
     }
     try:
-        async with AsyncSession(engine) as s:
+        async with AsyncSession(engine, expire_on_commit=False) as s:
             stmt = (
                 select(Score.id)
                 .outerjoin(_SAA, _SAA.score_id == Score.id)
@@ -807,3 +807,1135 @@ async def admin_get_reanalyze_job(
         return _json.loads(raw)
     except Exception:
         raise HTTPException(status_code=500, detail="job state corrupt")
+
+
+# ---------------------------------------------------------------------------
+# Admin Anti-cheat v2: Triage, Client Integrity, OTD/Peripherals,
+# Multi-Account Hardware Graph, OTD Plugin Catalog & Per-User Dossier
+# ---------------------------------------------------------------------------
+
+import base64 as _b64
+import struct as _struct
+import zlib as _zlib
+
+from app.database.anticheat_telemetry import (
+    OtdPluginCatalog,
+    OtdPluginSample,
+    ScoreRawHidTelemetry,
+    UserAnticheatProfile,
+)
+from app.service import anticheat_telemetry_service as _ac_telemetry
+from pydantic import BaseModel as _PydanticBaseModel
+
+
+class _ReviewUpdateBody(_PydanticBaseModel):
+    review_status: str  # open | reviewed | watching
+    review_note: str | None = None
+
+
+class _WatchRawHidBody(_PydanticBaseModel):
+    watch_raw_hid: bool
+
+
+class _OtdCatalogUpdateBody(_PydanticBaseModel):
+    plugin_key: str
+    display_name: str | None = None
+    sha256_prefix: str | None = None
+    status: str  # approved | unknown | suspicious | banned
+    notes: str | None = None
+
+
+class _AdminOtdDissectBody(_PydanticBaseModel):
+    file_name: str = "plugin.dll"
+    dll_b64: str
+
+
+async def _load_user_map(session: Database, user_ids: list[int]) -> dict[int, dict[str, Any]]:
+    if not user_ids:
+        return {}
+    uniq = sorted({int(uid) for uid in user_ids if uid})
+    rows = (await session.exec(select(User).where(col(User.id).in_(uniq)))).all()
+    out: dict[int, dict[str, Any]] = {}
+    for u in rows:
+        is_restr = False
+        try:
+            is_restr = await u.is_restricted(session)
+        except Exception:
+            pass
+        out[int(u.id)] = {
+            "id": int(u.id),
+            "username": u.username,
+            "country_code": getattr(u, "country_code", None),
+            "is_restricted": is_restr,
+        }
+    return out
+
+
+def _serialize_profile(
+    prof: UserAnticheatProfile,
+    user_info: dict[str, Any] | None,
+    catalog_map: dict[str, dict[str, Any]],
+    sample_map: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    s_map = sample_map or {}
+    enriched_plugins = []
+    plugin_by_name_lower: dict[str, list[dict[str, Any]]] = {}
+    for p in prof.otd_plugins or []:
+        key = str(p.get("key") or "")
+        name = str(p.get("name") or "")
+        raw_hash = p.get("hash") or (key[4:] if key.startswith("sha:") else None)
+        sha16 = str(raw_hash).strip().lower()[:16] if raw_hash else ""
+        off = _ac_telemetry.get_official_otd_info(raw_hash)
+        samp = s_map.get(sha16) if sha16 else None
+
+        # Strict hash lookup: never inherit "approved" by plugin name alone.
+        if key.startswith("sha:"):
+            cat = catalog_map.get(key)
+        else:
+            cat = catalog_map.get(key) or catalog_map.get(f"name:{name.lower()}")
+
+        if cat:
+            eff_status = cat["status"]
+            if eff_status == "unknown" and cat.get("updated_by") is None and off is not None:
+                eff_status = "approved"
+            eff_notes = cat["notes"] or (_ac_telemetry.format_official_otd_note(off) if off else None)
+        else:
+            eff_status = "approved" if off is not None else "unknown"
+            eff_notes = _ac_telemetry.format_official_otd_note(off) if off else None
+
+        hash_spoof = bool(off is None and raw_hash and _ac_telemetry.is_official_otd_plugin_name(name))
+        item = {
+            "name": name,
+            "hash": p.get("hash"),
+            "key": key,
+            "status": eff_status,
+            "notes": eff_notes,
+            "is_official_otd": bool(off is not None),
+            "hash_mismatch": hash_spoof,
+            "has_sample": bool(samp is not None),
+            "sample_threat_level": samp["threat_level"] if samp else None,
+            "capability_flags": samp["capability_flags"] if samp else [],
+            "dissect_summary": samp["summary"] if samp else None,
+        }
+        enriched_plugins.append(item)
+        plugin_by_name_lower.setdefault(name.lower(), []).append(item)
+
+    enriched_filter_details = []
+    for fd in prof.otd_filter_details or []:
+        fd_copy = dict(fd)
+        src = str(fd_copy.get("source") or "")
+        phash = str(fd_copy.get("plugin_hash") or "").strip().lower()
+        off_f = _ac_telemetry.get_official_otd_info(phash) if phash else None
+        cat_f = catalog_map.get(f"sha:{phash}") if phash else None
+        if src == "builtin":
+            f_status = "approved"
+            f_official = True
+        elif cat_f:
+            f_status = cat_f["status"]
+            if f_status == "unknown" and cat_f.get("updated_by") is None and off_f is not None:
+                f_status = "approved"
+            f_official = bool(off_f is not None)
+        elif off_f is not None:
+            f_status = "approved"
+            f_official = True
+        else:
+            f_status = "unknown"
+            f_official = False
+        fd_copy["plugin_status"] = f_status
+        fd_copy["is_official_otd"] = f_official
+        enriched_filter_details.append(fd_copy)
+
+    return {
+        "user_id": int(prof.user_id),
+        "username": user_info["username"] if user_info else f"User #{prof.user_id}",
+        "country_code": user_info["country_code"] if user_info else None,
+        "is_restricted": user_info["is_restricted"] if user_info else False,
+        "platform": prof.platform,
+        "tablet_model": prof.tablet_model,
+        "tablet_area": prof.tablet_area,
+        "display_hz": prof.display_hz,
+        "audio_offset_ms": prof.audio_offset_ms,
+        "active_driver": prof.active_driver,
+        "otd_output_mode": prof.otd_output_mode,
+        "otd_daemon_hash": prof.otd_daemon_hash,
+        "otd_version": prof.otd_version,
+        "otd_settings_source": getattr(prof, "otd_settings_source", None),
+        "otd_filters": prof.otd_filters or [],
+        "otd_filter_details": enriched_filter_details,
+        "otd_plugins": enriched_plugins,
+        "detected_drivers": prof.detected_drivers or [],
+        "hid_devices": prof.hid_devices or [],
+        "watch_raw_hid": bool(getattr(prof, "watch_raw_hid", False)),
+        "integrity_signals": prof.integrity_signals or [],
+        "authguard_verified": bool(prof.authguard_verified),
+        "authguard_signals": int(prof.authguard_signals or 0),
+        "authguard_trap_flags": int(prof.authguard_trap_flags or 0),
+        "authguard_hook_classes": prof.authguard_hook_classes or [],
+        "authguard_hw_slots": prof.authguard_hw_slots or {},
+        "hw_evasion_score": int(prof.hw_evasion_score or 0),
+        "hw_evasion_verdict": prof.hw_evasion_verdict or "clean",
+        "correlated_user_ids": prof.correlated_user_ids or [],
+        "banned_peer_ids": prof.banned_peer_ids or [],
+        "risk_level": prof.risk_level,
+        "risk_tags": prof.risk_tags or [],
+        "review_status": prof.review_status,
+        "review_note": prof.review_note,
+        "reviewed_by": prof.reviewed_by,
+        "reviewed_at": prof.reviewed_at.isoformat() if prof.reviewed_at else None,
+        "last_seen_at": prof.last_seen_at.isoformat() if prof.last_seen_at else None,
+    }
+
+
+async def _load_catalog_map(session: Database) -> dict[str, dict[str, Any]]:
+    rows = (await session.exec(select(OtdPluginCatalog))).all()
+    return {
+        r.plugin_key: {
+            "id": r.id,
+            "plugin_key": r.plugin_key,
+            "display_name": r.display_name,
+            "sha256_prefix": r.sha256_prefix,
+            "status": r.status,
+            "notes": r.notes,
+            "updated_by": r.updated_by,
+            "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+        }
+        for r in rows
+    }
+
+
+async def _load_sample_summary_map(session: Database) -> dict[str, dict[str, Any]]:
+    rows = (
+        await session.exec(
+            select(
+                OtdPluginSample.sha256_prefix,
+                OtdPluginSample.threat_level,
+                OtdPluginSample.capability_flags,
+                OtdPluginSample.is_managed_dotnet,
+                OtdPluginSample.summary,
+                OtdPluginSample.file_size,
+            )
+        )
+    ).all()
+    return {
+        str(r[0]): {
+            "sha256_prefix": str(r[0]),
+            "threat_level": str(r[1] or "clean"),
+            "capability_flags": list(r[2] or []),
+            "is_managed_dotnet": bool(r[3]),
+            "summary": r[4],
+            "file_size": int(r[5] or 0),
+        }
+        for r in rows
+    }
+
+
+@router.get("/admin/anticheat/overview", tags=["Admin Anti-cheat"])
+async def admin_anticheat_overview(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    profiles = (await session.exec(select(UserAnticheatProfile))).all()
+    total_profiles = len(profiles)
+    by_risk = {"critical": 0, "suspicious": 0, "review": 0, "clean": 0}
+    open_triage = 0
+    integrity_flagged = 0
+    otd_users = 0
+    otd_flagged = 0
+    multi_account_flagged = 0
+    authguard_verified = 0
+    watching_raw_hid = 0
+    platforms: dict[str, int] = {}
+
+    for p in profiles:
+        rl = p.risk_level if p.risk_level in by_risk else "clean"
+        by_risk[rl] += 1
+        if rl != "clean" and p.review_status != "reviewed":
+            open_triage += 1
+        tags = set(p.risk_tags or [])
+        if tags & {"integrity_tamper", "integrity_warning", "authguard_trap", "authguard_hook", "authguard_signal"}:
+            integrity_flagged += 1
+        if (p.otd_plugins or []) or (p.otd_filters or []) or (p.otd_filter_details or []) or p.active_driver:
+            otd_users += 1
+        if tags & {"otd_suspicious", "otd_banned", "otd_unknown_source", "virtual_hid_driver", "raw_hid_anomaly"}:
+            otd_flagged += 1
+        if tags & {"banned_peer", "hw_evasion", "hw_review", "multi_account"}:
+            multi_account_flagged += 1
+        if p.authguard_verified:
+            authguard_verified += 1
+        if getattr(p, "watch_raw_hid", False):
+            watching_raw_hid += 1
+        plat = p.platform or "unknown"
+        platforms[plat] = platforms.get(plat, 0) + 1
+
+    open_alerts = int(
+        (
+            await session.exec(
+                select(func.count())
+                .select_from(SuspiciousAlert)
+                .where(col(SuspiciousAlert.resolved_at).is_(None))
+            )
+        ).one()
+    )
+    replay_critical = int(
+        (
+            await session.exec(
+                select(func.count())
+                .select_from(ScoreAnticheatAnalysis)
+                .where(ScoreAnticheatAnalysis.verdict == "critical")
+            )
+        ).one()
+    )
+    replay_suspicious = int(
+        (
+            await session.exec(
+                select(func.count())
+                .select_from(ScoreAnticheatAnalysis)
+                .where(ScoreAnticheatAnalysis.verdict == "suspicious")
+            )
+        ).one()
+    )
+
+    raw_hid_scores_count = int(
+        (
+            await session.exec(
+                select(func.count()).select_from(ScoreRawHidTelemetry)
+            )
+        ).one()
+    )
+
+    return {
+        "total_profiles": total_profiles,
+        "open_triage": open_triage,
+        "by_risk": by_risk,
+        "integrity_flagged": integrity_flagged,
+        "otd_users": otd_users,
+        "otd_flagged": otd_flagged,
+        "multi_account_flagged": multi_account_flagged,
+        "authguard_verified": authguard_verified,
+        "watching_raw_hid": watching_raw_hid,
+        "raw_hid_scores": raw_hid_scores_count,
+        "open_alerts": open_alerts,
+        "replay_critical": replay_critical,
+        "replay_suspicious": replay_suspicious,
+        "platforms": platforms,
+    }
+
+
+@router.get("/admin/anticheat/triage", tags=["Admin Anti-cheat"])
+async def admin_anticheat_triage(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    category: Annotated[str, Query()] = "all",
+    risk: Annotated[str, Query()] = "flagged",
+    review_status: Annotated[str, Query()] = "open",
+    search: Annotated[str, Query()] = "",
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    profiles = (
+        await session.exec(
+            select(UserAnticheatProfile).order_by(col(UserAnticheatProfile.last_seen_at).desc())
+        )
+    ).all()
+    catalog_map = await _load_catalog_map(session)
+    sample_map = await _load_sample_summary_map(session)
+    user_map = await _load_user_map(session, [int(p.user_id) for p in profiles])
+
+    cat_tag_sets = {
+        "integrity": {"integrity_tamper", "integrity_warning", "authguard_trap", "authguard_hook", "authguard_signal"},
+        "otd": {"otd_suspicious", "otd_banned", "otd_unknown_source", "otd_unsaved_ram", "virtual_hid_driver", "raw_hid_anomaly", "input_remapper"},
+        "multi_account": {"banned_peer", "hw_evasion", "hw_review", "multi_account"},
+    }
+    risk_order = {"critical": 3, "suspicious": 2, "review": 1, "clean": 0}
+    q = search.strip().lower()
+
+    filtered: list[UserAnticheatProfile] = []
+    for p in profiles:
+        if risk == "flagged" and p.risk_level == "clean":
+            continue
+        elif risk in risk_order and p.risk_level != risk:
+            continue
+
+        if review_status and review_status != "all":
+            if review_status == "unresolved" and p.review_status == "reviewed":
+                continue
+            elif review_status != "unresolved" and p.review_status != review_status:
+                continue
+
+        if category in cat_tag_sets:
+            if not (set(p.risk_tags or []) & cat_tag_sets[category]):
+                continue
+
+        if q:
+            u = user_map.get(int(p.user_id))
+            uname = (u["username"] if u else "").lower()
+            if q not in uname and q != str(p.user_id):
+                continue
+
+        filtered.append(p)
+
+    filtered.sort(
+        key=lambda p: (
+            -risk_order.get(p.risk_level, 0),
+            -(p.last_seen_at.timestamp() if p.last_seen_at else 0),
+        )
+    )
+    total = len(filtered)
+    page_items = filtered[offset : offset + limit]
+
+    return {
+        "total": total,
+        "items": [
+            _serialize_profile(p, user_map.get(int(p.user_id)), catalog_map, sample_map)
+            for p in page_items
+        ],
+    }
+
+
+@router.post("/admin/anticheat/users/{user_id}/review", tags=["Admin Anti-cheat"])
+async def admin_anticheat_set_review(
+    user_id: int,
+    body: _ReviewUpdateBody,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    admin_user = await require_admin(session, user_and_token)
+    if body.review_status not in {"open", "reviewed", "watching"}:
+        raise HTTPException(status_code=400, detail="review_status must be open, reviewed, or watching")
+
+    prof = await session.get(UserAnticheatProfile, user_id)
+    if prof is None:
+        prof = UserAnticheatProfile(user_id=user_id, last_seen_at=utcnow(), updated_at=utcnow())
+        session.add(prof)
+
+    prof.review_status = body.review_status
+    if body.review_note is not None:
+        prof.review_note = body.review_note.strip()[:2000] or None
+    prof.reviewed_by = int(admin_user.id)
+    prof.reviewed_at = utcnow()
+    prof.updated_at = utcnow()
+    await session.commit()
+
+    return {
+        "user_id": user_id,
+        "review_status": prof.review_status,
+        "review_note": prof.review_note,
+        "reviewed_by": prof.reviewed_by,
+        "reviewed_at": prof.reviewed_at.isoformat() if prof.reviewed_at else None,
+    }
+
+
+@router.get("/admin/anticheat/integrity", tags=["Admin Anti-cheat"])
+async def admin_anticheat_integrity(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    only_flagged: Annotated[bool, Query()] = True,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    profiles = (
+        await session.exec(
+            select(UserAnticheatProfile).order_by(col(UserAnticheatProfile.last_seen_at).desc())
+        )
+    ).all()
+    catalog_map = await _load_catalog_map(session)
+    sample_map = await _load_sample_summary_map(session)
+    user_map = await _load_user_map(session, [int(p.user_id) for p in profiles])
+
+    integ_tags = {"integrity_tamper", "integrity_warning", "authguard_trap", "authguard_hook", "authguard_signal"}
+    matched = [
+        p for p in profiles
+        if (not only_flagged) or bool(set(p.risk_tags or []) & integ_tags) or bool(p.integrity_signals) or p.authguard_trap_flags or p.authguard_signals
+    ]
+    total = len(matched)
+    return {
+        "total": total,
+        "items": [
+            _serialize_profile(p, user_map.get(int(p.user_id)), catalog_map)
+            for p in matched[offset : offset + limit]
+        ],
+    }
+
+
+@router.get("/admin/anticheat/otd", tags=["Admin Anti-cheat"])
+async def admin_anticheat_otd(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    search: Annotated[str, Query()] = "",
+    status_filter: Annotated[str, Query()] = "all",
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    profiles = (
+        await session.exec(
+            select(UserAnticheatProfile).order_by(col(UserAnticheatProfile.last_seen_at).desc())
+        )
+    ).all()
+    catalog_map = await _load_catalog_map(session)
+    sample_map = await _load_sample_summary_map(session)
+    user_map = await _load_user_map(session, [int(p.user_id) for p in profiles])
+
+    q = search.strip().lower()
+    filter_counts: dict[str, int] = {}
+    filter_statuses: dict[str, set[str]] = {}
+    plugin_counts: dict[str, int] = {}
+    plugin_statuses: dict[str, set[str]] = {}
+    driver_counts: dict[str, int] = {}
+    matched: list[dict[str, Any]] = []
+
+    def _agg_status(st_set: set[str] | None) -> str:
+        if not st_set:
+            return "unknown"
+        if "banned" in st_set:
+            return "banned"
+        if "suspicious" in st_set:
+            return "suspicious"
+        if "unknown" in st_set:
+            return "unknown"
+        return "approved"
+
+    for p in profiles:
+        has_otd = (
+            bool(p.otd_plugins)
+            or bool(p.otd_filters)
+            or bool(p.otd_filter_details)
+            or bool(p.tablet_model)
+            or bool(p.active_driver)
+            or bool(p.detected_drivers)
+            or bool(p.hid_devices)
+        )
+        if not has_otd:
+            continue
+
+        ser = _serialize_profile(p, user_map.get(int(p.user_id)), catalog_map, sample_map)
+        drv_label = ser["active_driver"] or ("OpenTabletDriver" if (ser["otd_plugins"] or ser["otd_filters"]) else None)
+        if drv_label:
+            driver_counts[drv_label] = driver_counts.get(drv_label, 0) + 1
+
+        detail_status_by_path: dict[str, str] = {}
+        for fd in ser.get("otd_filter_details") or []:
+            fp = str(fd.get("full_path") or fd.get("name") or "")
+            src = str(fd.get("source") or "")
+            if src == "builtin":
+                fst = "approved"
+            elif src == "unknown_source":
+                fst = "suspicious"
+            else:
+                fst = str(fd.get("plugin_status") or "unknown")
+            if fp:
+                detail_status_by_path[fp] = fst
+
+        for f in ser["otd_filters"]:
+            filter_counts[f] = filter_counts.get(f, 0) + 1
+            fst = detail_status_by_path.get(f)
+            if not fst:
+                f_low = f.lower()
+                if f_low.startswith("opentabletdriver."):
+                    fst = "approved"
+                else:
+                    root_ns = f_low.split(".")[0].strip()
+                    matched_pls = [
+                        pl["status"]
+                        for pl in ser["otd_plugins"]
+                        if pl.get("hash") and (pl["name"].strip().lower() == root_ns or f_low.startswith(f"{pl['name'].strip().lower()}."))
+                    ]
+                    fst = _agg_status(set(matched_pls)) if matched_pls else "unknown"
+            filter_statuses.setdefault(f, set()).add(fst)
+
+        for pl in ser["otd_plugins"]:
+            p_name = pl["name"]
+            plugin_counts[p_name] = plugin_counts.get(p_name, 0) + 1
+            plugin_statuses.setdefault(p_name, set()).add(str(pl.get("status") or "unknown"))
+
+        if status_filter != "all":
+            statuses = {pl["status"] for pl in ser["otd_plugins"]}
+            flagged_tags = {"otd_suspicious", "otd_banned", "otd_unknown_source", "otd_unsaved_ram", "virtual_hid_driver", "raw_hid_anomaly"}
+            if status_filter == "flagged":
+                if not (statuses & {"suspicious", "banned"}) and not (set(ser["risk_tags"]) & flagged_tags):
+                    continue
+            elif status_filter == "watching_hid":
+                if not ser["watch_raw_hid"]:
+                    continue
+            elif status_filter == "official":
+                if not any(pl.get("is_official_otd") for pl in ser["otd_plugins"]):
+                    continue
+            elif status_filter == "unlisted":
+                if not any(not pl.get("is_official_otd") for pl in ser["otd_plugins"]):
+                    continue
+            elif status_filter not in statuses:
+                continue
+
+        if q:
+            hay = " ".join(
+                [
+                    ser["username"],
+                    str(ser["user_id"]),
+                    ser["tablet_model"] or "",
+                    ser["active_driver"] or "",
+                    " ".join(ser["otd_filters"]),
+                    " ".join(pl["name"] for pl in ser["otd_plugins"]),
+                    " ".join(f"{h.get('vid_pid', '')} {h.get('name', '')}" for h in ser["hid_devices"]),
+                    " ".join(str(d.get("name", "")) for d in ser["detected_drivers"]),
+                ]
+            ).lower()
+            if q not in hay:
+                continue
+
+        matched.append(ser)
+
+    top_filters = sorted(filter_counts.items(), key=lambda kv: -kv[1])[:20]
+    top_plugins = sorted(plugin_counts.items(), key=lambda kv: -kv[1])[:20]
+    top_drivers = sorted(driver_counts.items(), key=lambda kv: -kv[1])[:12]
+
+    return {
+        "total": len(matched),
+        "items": matched[offset : offset + limit],
+        "top_filters": [
+            {"name": k, "count": v, "status": _agg_status(filter_statuses.get(k))}
+            for k, v in top_filters
+        ],
+        "top_plugins": [
+            {"name": k, "count": v, "status": _agg_status(plugin_statuses.get(k))}
+            for k, v in top_plugins
+        ],
+        "top_drivers": [{"name": k, "count": v} for k, v in top_drivers],
+    }
+
+
+@router.get("/admin/anticheat/otd/catalog", tags=["Admin Anti-cheat"])
+async def admin_anticheat_otd_catalog(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    rows = (
+        await session.exec(
+            select(OtdPluginCatalog).order_by(col(OtdPluginCatalog.updated_at).desc())
+        )
+    ).all()
+
+    profiles = (await session.exec(select(UserAnticheatProfile))).all()
+    sample_map = await _load_sample_summary_map(session)
+    usage: dict[str, int] = {}
+    for p in profiles:
+        for pl in p.otd_plugins or []:
+            k = str(pl.get("key") or "")
+            if k:
+                usage[k] = usage.get(k, 0) + 1
+
+    items_out = []
+    for r in rows:
+        raw_h = r.sha256_prefix or (r.plugin_key[4:] if r.plugin_key.startswith("sha:") else None)
+        sha16 = str(raw_h).strip().lower()[:16] if raw_h else ""
+        off = _ac_telemetry.get_official_otd_info(raw_h)
+        samp = sample_map.get(sha16) if sha16 else None
+        eff_status = r.status
+        if eff_status == "unknown" and r.updated_by is None and off is not None:
+            eff_status = "approved"
+        items_out.append({
+            "id": r.id,
+            "plugin_key": r.plugin_key,
+            "display_name": r.display_name,
+            "sha256_prefix": r.sha256_prefix,
+            "status": eff_status,
+            "is_official_otd": bool(off is not None),
+            "hash_mismatch": bool(off is None and raw_h and _ac_telemetry.is_official_otd_plugin_name(r.display_name)),
+            "has_sample": bool(samp is not None),
+            "sample_threat_level": samp["threat_level"] if samp else None,
+            "capability_flags": samp["capability_flags"] if samp else [],
+            "dissect_summary": samp["summary"] if samp else None,
+            "notes": r.notes or (samp["summary"] if samp else None) or (_ac_telemetry.format_official_otd_note(off) if off else None),
+            "user_count": usage.get(r.plugin_key, 0),
+            "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+        })
+
+    return {
+        "official_hashes_count": len(_ac_telemetry._load_official_otd_hashes()),
+        "dissected_samples_count": len(sample_map),
+        "items": items_out,
+    }
+
+
+@router.post("/admin/anticheat/otd/catalog/sync-official", tags=["Admin Anti-cheat"])
+async def admin_anticheat_sync_official_otd_catalog(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    fetch_remote: Annotated[bool, Query()] = True,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    return await _ac_telemetry.sync_official_otd_repository(session, fetch_remote=fetch_remote)
+
+
+@router.put("/admin/anticheat/otd/catalog", tags=["Admin Anti-cheat"])
+async def admin_anticheat_upsert_otd_catalog(
+    body: _OtdCatalogUpdateBody,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    admin_user = await require_admin(session, user_and_token)
+    if body.status not in {"approved", "unknown", "suspicious", "banned"}:
+        raise HTTPException(status_code=400, detail="Invalid status")
+
+    key = body.plugin_key.strip()[:128]
+    if not key:
+        raise HTTPException(status_code=400, detail="plugin_key required")
+
+    row = (await session.exec(select(OtdPluginCatalog).where(OtdPluginCatalog.plugin_key == key))).first()
+    now = utcnow()
+    if row is None:
+        row = OtdPluginCatalog(
+            plugin_key=key,
+            display_name=(body.display_name or key)[:160],
+            sha256_prefix=body.sha256_prefix,
+            status=body.status,
+            notes=body.notes,
+            updated_by=int(admin_user.id),
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(row)
+    else:
+        if body.display_name:
+            row.display_name = body.display_name[:160]
+        if body.sha256_prefix is not None:
+            row.sha256_prefix = body.sha256_prefix
+        row.status = body.status
+        if body.notes is not None:
+            row.notes = body.notes.strip()[:1000] or None
+        row.updated_by = int(admin_user.id)
+        row.updated_at = now
+
+    await session.commit()
+    recomputed = await _ac_telemetry.recompute_all_profile_risks(session)
+    return {
+        "plugin_key": row.plugin_key,
+        "status": row.status,
+        "profiles_recomputed": recomputed,
+    }
+
+
+@router.get("/admin/anticheat/multi-account", tags=["Admin Anti-cheat"])
+async def admin_anticheat_multi_account(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    only_banned_links: Annotated[bool, Query()] = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    profiles = (
+        await session.exec(
+            select(UserAnticheatProfile).order_by(col(UserAnticheatProfile.last_seen_at).desc())
+        )
+    ).all()
+    catalog_map = await _load_catalog_map(session)
+
+    relevant = []
+    all_uids: list[int] = []
+    for p in profiles:
+        has_peers = bool(p.correlated_user_ids) or bool(p.banned_peer_ids) or p.hw_evasion_score > 0
+        if not has_peers:
+            continue
+        if only_banned_links and not p.banned_peer_ids and p.hw_evasion_score < 35:
+            continue
+        relevant.append(p)
+        all_uids.append(int(p.user_id))
+        all_uids.extend(int(x) for x in (p.correlated_user_ids or []))
+        all_uids.extend(int(x) for x in (p.banned_peer_ids or []))
+
+    relevant.sort(
+        key=lambda p: (
+            -len(p.banned_peer_ids or []),
+            -int(p.hw_evasion_score or 0),
+            -len(p.correlated_user_ids or []),
+        )
+    )
+    user_map = await _load_user_map(session, all_uids)
+
+    items = []
+    for p in relevant[offset : offset + limit]:
+        ser = _serialize_profile(p, user_map.get(int(p.user_id)), catalog_map, sample_map)
+        ser["correlated_users"] = [
+            user_map.get(int(uid), {"id": int(uid), "username": f"User #{uid}", "is_restricted": False})
+            for uid in (p.correlated_user_ids or [])
+        ]
+        ser["banned_peers"] = [
+            user_map.get(int(uid), {"id": int(uid), "username": f"User #{uid}", "is_restricted": True})
+            for uid in (p.banned_peer_ids or [])
+        ]
+        items.append(ser)
+
+    return {"total": len(relevant), "items": items}
+
+
+@router.get("/admin/anticheat/users/{user_id}/dossier", tags=["Admin Anti-cheat"])
+async def admin_anticheat_user_dossier(
+    user_id: int,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    redis: Redis,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    prof = await session.get(UserAnticheatProfile, user_id)
+    if prof is None:
+        prof = await _ac_telemetry.upsert_user_profile(session, redis, user_id)
+
+    catalog_map = await _load_catalog_map(session)
+    sample_map = await _load_sample_summary_map(session)
+    related_ids = [user_id]
+    if prof:
+        related_ids.extend(int(x) for x in (prof.correlated_user_ids or []))
+        related_ids.extend(int(x) for x in (prof.banned_peer_ids or []))
+    user_map = await _load_user_map(session, related_ids)
+
+    hwids = await hwid_tracker.hwids_for(redis, user_id)
+    hwid_v2s = await hwid_tracker.v2_for_user(redis, user_id)
+    tokens = await hwid_tracker.tokens_for_user(redis, user_id)
+
+    analyses = (
+        await session.exec(
+            select(ScoreAnticheatAnalysis)
+            .where(ScoreAnticheatAnalysis.user_id == user_id)
+            .order_by(col(ScoreAnticheatAnalysis.analyzed_at).desc())
+            .limit(25)
+        )
+    ).all()
+
+    alerts = (
+        await session.exec(
+            select(SuspiciousAlert)
+            .where(SuspiciousAlert.user_id == user_id)
+            .order_by(col(SuspiciousAlert.created_at).desc())
+            .limit(25)
+        )
+    ).all()
+
+    raw_hid_rows = (
+        await session.exec(
+            select(
+                ScoreRawHidTelemetry.score_id,
+                ScoreRawHidTelemetry.beatmap_id,
+                ScoreRawHidTelemetry.has_tablet_correlation,
+                ScoreRawHidTelemetry.primary_vid_pid,
+                ScoreRawHidTelemetry.raw_sample_count,
+                ScoreRawHidTelemetry.paired_sample_count,
+                ScoreRawHidTelemetry.estimated_latency_ms,
+                ScoreRawHidTelemetry.affine_r2,
+                ScoreRawHidTelemetry.affine_rms_px,
+                ScoreRawHidTelemetry.max_deviation_px,
+                ScoreRawHidTelemetry.target_pull_score,
+                ScoreRawHidTelemetry.lateral_pull_score,
+                ScoreRawHidTelemetry.synthetic_mouse_ratio,
+                ScoreRawHidTelemetry.hit_window_synthetic_ratio,
+                ScoreRawHidTelemetry.distinct_pointer_handles,
+                ScoreRawHidTelemetry.intermittent_synthetic,
+                ScoreRawHidTelemetry.has_trace,
+                ScoreRawHidTelemetry.created_at,
+                ScoreRawHidTelemetry.raw_source,
+                ScoreRawHidTelemetry.live_otd_filters,
+            )
+            .where(ScoreRawHidTelemetry.user_id == user_id)
+            .order_by(col(ScoreRawHidTelemetry.created_at).desc())
+            .limit(25)
+        )
+    ).all()
+
+    profile_data = _serialize_profile(prof, user_map.get(user_id), catalog_map, sample_map) if prof else None
+    if profile_data:
+        profile_data["correlated_users"] = [
+            user_map.get(int(uid), {"id": int(uid), "username": f"User #{uid}", "is_restricted": False})
+            for uid in (prof.correlated_user_ids or [])
+        ]
+        profile_data["banned_peers"] = [
+            user_map.get(int(uid), {"id": int(uid), "username": f"User #{uid}", "is_restricted": True})
+            for uid in (prof.banned_peer_ids or [])
+        ]
+
+    return {
+        "user": user_map.get(user_id, {"id": user_id, "username": f"User #{user_id}", "is_restricted": False}),
+        "profile": profile_data,
+        "hardware": {
+            "hwids": hwids,
+            "hwid_v2s": hwid_v2s,
+            "device_tokens": tokens,
+        },
+        "recent_analyses": [
+            {
+                "score_id": int(a.score_id),
+                "verdict": a.verdict,
+                "confidence": float(a.confidence),
+                "trust_factor_applied": float(a.trust_factor_applied),
+                "detectors_fired": a.detectors_fired or [],
+                "reasons": a.reasons or [],
+                "replay_was_available": bool(a.replay_was_available),
+                "analyzed_at": a.analyzed_at.isoformat() if a.analyzed_at else None,
+            }
+            for a in analyses
+        ],
+        "recent_raw_hid_scores": [
+            {
+                "score_id": int(r[0]),
+                "beatmap_id": int(r[1]) if r[1] is not None else None,
+                "has_tablet_correlation": bool(r[2]),
+                "primary_vid_pid": r[3],
+                "raw_sample_count": int(r[4] or 0),
+                "paired_sample_count": int(r[5] or 0),
+                "estimated_latency_ms": float(r[6] or 0.0),
+                "affine_r2": float(r[7] or 0.0),
+                "affine_rms_px": float(r[8] or 0.0),
+                "max_deviation_px": float(r[9] or 0.0),
+                "target_pull_score": float(r[10] or 0.0),
+                "lateral_pull_score": float(r[11] or 0.0),
+                "synthetic_mouse_ratio": float(r[12] or 0.0),
+                "hit_window_synthetic_ratio": float(r[13] or 0.0),
+                "distinct_pointer_handles": int(r[14] or 0),
+                "intermittent_synthetic": bool(r[15]),
+                "has_trace": bool(r[16]),
+                "created_at": r[17].isoformat() if r[17] else None,
+                "raw_source": r[18],
+                "live_otd_filters": list(r[19] or []),
+            }
+            for r in raw_hid_rows
+        ],
+        "recent_alerts": [_serialize_alert(al) for al in alerts],
+    }
+
+
+def _decode_thid_trace(trace_b64: str) -> dict[str, Any]:
+    raw_compressed = _b64.b64decode(trace_b64)
+    buf = _zlib.decompress(raw_compressed)
+    if len(buf) < 10 or buf[:4] != b"THID":
+        raise ValueError("Invalid THID magic header")
+
+    version = buf[4]
+    if version != 1:
+        raise ValueError(f"Unsupported THID version {version}")
+
+    flags = buf[5]
+    pt_count, hit_count = _struct.unpack_from("<HH", buf, 6)
+    expected_len = 10 + pt_count * 12 + hit_count * 8
+    if len(buf) < expected_len:
+        raise ValueError("Truncated THID binary payload")
+
+    offset = 10
+    points: list[list[float]] = []
+    for _ in range(pt_count):
+        t_ms, rx10, ry10, gx10, gy10 = _struct.unpack_from("<ihhhh", buf, offset)
+        points.append([t_ms, round(rx10 * 0.1, 1), round(ry10 * 0.1, 1), round(gx10 * 0.1, 1), round(gy10 * 0.1, 1)])
+        offset += 12
+
+    hits: list[list[float]] = []
+    for _ in range(hit_count):
+        t_ms, x10, y10 = _struct.unpack_from("<ihh", buf, offset)
+        hits.append([t_ms, round(x10 * 0.1, 1), round(y10 * 0.1, 1)])
+        offset += 8
+
+    return {
+        "version": int(version),
+        "has_correlation": bool(flags & 1),
+        "intermittent_synthetic": bool(flags & 2),
+        "point_count": int(pt_count),
+        "hit_count": int(hit_count),
+        # Compact 5-tuples [t_ms, raw_mapped_x, raw_mapped_y, game_x, game_y] and 3-tuples [t_ms, hit_x, hit_y]
+        "points": points,
+        "hits": hits,
+    }
+
+
+@router.post("/admin/anticheat/users/{user_id}/watch-raw-hid", tags=["Admin Anti-cheat"])
+async def admin_anticheat_set_watch_raw_hid(
+    user_id: int,
+    body: _WatchRawHidBody,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    admin_user = await require_admin(session, user_and_token)
+
+    prof = await session.get(UserAnticheatProfile, user_id)
+    if prof is None:
+        prof = UserAnticheatProfile(user_id=user_id, last_seen_at=utcnow(), updated_at=utcnow())
+        session.add(prof)
+
+    prof.watch_raw_hid = bool(body.watch_raw_hid)
+    if prof.watch_raw_hid and prof.review_status == "open":
+        prof.review_status = "watching"
+    prof.updated_at = utcnow()
+    await session.commit()
+
+    logger.info(
+        f"admin {admin_user.username}#{admin_user.id} set watch_raw_hid={prof.watch_raw_hid} for user {user_id}"
+    )
+    return {
+        "user_id": user_id,
+        "watch_raw_hid": bool(prof.watch_raw_hid),
+        "review_status": prof.review_status,
+    }
+
+
+@router.get("/admin/anticheat/scores/{score_id}/raw-hid", tags=["Admin Anti-cheat"])
+async def admin_anticheat_get_score_raw_hid(
+    score_id: int,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+
+    row = await session.get(ScoreRawHidTelemetry, score_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="No Raw HID telemetry recorded for this score")
+
+    trace_decoded: dict[str, Any] | None = None
+    if row.trace_b64:
+        try:
+            trace_decoded = _decode_thid_trace(row.trace_b64)
+        except Exception as exc:
+            logger.warning(f"Failed to decode THID trace for score {score_id}: {exc}")
+
+    return {
+        "score_id": int(row.score_id),
+        "user_id": int(row.user_id),
+        "beatmap_id": int(row.beatmap_id) if row.beatmap_id is not None else None,
+        "has_tablet_correlation": bool(row.has_tablet_correlation),
+        "primary_vid_pid": row.primary_vid_pid,
+        "raw_source": getattr(row, "raw_source", None),
+        "live_otd_filters": list(getattr(row, "live_otd_filters", None) or []),
+        "raw_sample_count": int(row.raw_sample_count or 0),
+        "paired_sample_count": int(row.paired_sample_count or 0),
+        "estimated_latency_ms": float(row.estimated_latency_ms or 0.0),
+        "affine_r2": float(row.affine_r2 or 0.0),
+        "affine_rms_px": float(row.affine_rms_px or 0.0),
+        "max_deviation_px": float(row.max_deviation_px or 0.0),
+        "target_pull_score": float(row.target_pull_score or 0.0),
+        "lateral_pull_score": float(row.lateral_pull_score or 0.0),
+        "synthetic_mouse_ratio": float(row.synthetic_mouse_ratio or 0.0),
+        "hit_window_synthetic_ratio": float(row.hit_window_synthetic_ratio or 0.0),
+        "distinct_pointer_handles": int(row.distinct_pointer_handles or 0),
+        "intermittent_synthetic": bool(row.intermittent_synthetic),
+        "has_trace": bool(row.has_trace and trace_decoded is not None),
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "trace": trace_decoded,
+    }
+
+
+@router.post("/admin/anticheat/backfill-profiles", tags=["Admin Anti-cheat"])
+async def admin_anticheat_backfill_profiles(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    redis: Redis,
+    limit: Annotated[int, Query(ge=1, le=2000)] = 500,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    count = await _ac_telemetry.backfill_profiles_from_redis(redis, session, limit=limit)
+    return {"backfilled": count}
+
+
+def _serialize_otd_sample(row: OtdPluginSample) -> dict[str, Any]:
+    return {
+        "sha256_prefix": row.sha256_prefix,
+        "sha256_full": row.sha256_full,
+        "file_name": row.file_name,
+        "file_size": int(row.file_size or 0),
+        "machine": row.machine,
+        "uploaded_by_user_id": int(row.uploaded_by_user_id) if row.uploaded_by_user_id is not None else None,
+        "is_managed_dotnet": bool(row.is_managed_dotnet),
+        "assembly_name": row.assembly_name,
+        "assembly_version": row.assembly_version,
+        "threat_level": row.threat_level,
+        "pipeline_positions": list(row.pipeline_positions or []),
+        "plugin_classes": list(row.plugin_classes or []),
+        "capability_flags": list(row.capability_flags or []),
+        "suspicious_imports": list(row.suspicious_imports or []),
+        "referenced_types": list(row.referenced_types or []),
+        "user_strings": list(row.user_strings or []),
+        "summary": row.summary,
+        "decompiled_csharp": row.decompiled_csharp,
+        "has_binary": bool(row.binary_zlib_b64),
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+@router.get("/admin/anticheat/otd/samples/{sha16}", tags=["Admin Anti-cheat"])
+async def admin_anticheat_get_otd_sample(
+    sha16: str,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    cleaned = sha16.strip().lower()
+    if cleaned.startswith("sha:"):
+        cleaned = cleaned[4:]
+    cleaned = cleaned[:16]
+    row = await session.get(OtdPluginSample, cleaned)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Binary sample not collected yet. It will be uploaded automatically the next time a player with this unlisted DLL connects.",
+        )
+    return _serialize_otd_sample(row)
+
+
+@router.post("/admin/anticheat/otd/samples/dissect", tags=["Admin Anti-cheat"])
+async def admin_anticheat_dissect_uploaded_dll(
+    body: _AdminOtdDissectBody,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    admin_user = await require_admin(session, user_and_token)
+    try:
+        raw_bytes = _b64.b64decode((body.dll_b64 or "").strip(), validate=False)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid base64 payload: {exc}") from exc
+
+    try:
+        res = await _ac_telemetry.ingest_otd_plugin_sample(
+            db=session,
+            file_name=(body.file_name or "plugin.dll").strip()[:160],
+            dll_bytes=raw_bytes,
+            uploaded_by_user_id=int(admin_user.id),
+            allow_official=True,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    row = await session.get(OtdPluginSample, res["sha256_prefix"])
+    if row is None:
+        return res
+    return _serialize_otd_sample(row)
+
+
+@router.post("/admin/anticheat/otd/samples/{sha16}/redecompile", tags=["Admin Anti-cheat"])
+async def admin_anticheat_redecompile_otd_sample(
+    sha16: str,
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    cleaned = sha16.strip().lower()
+    if cleaned.startswith("sha:"):
+        cleaned = cleaned[4:]
+    cleaned = cleaned[:16]
+    row = await session.get(OtdPluginSample, cleaned)
+    if row is None or not row.binary_zlib_b64:
+        raise HTTPException(status_code=404, detail="Stored binary sample not available")
+
+    raw_bytes = _zlib.decompress(_b64.b64decode(row.binary_zlib_b64))
+    res = await _ac_telemetry.ingest_otd_plugin_sample(
+        db=session,
+        file_name=row.file_name,
+        dll_bytes=raw_bytes,
+        uploaded_by_user_id=row.uploaded_by_user_id,
+        allow_official=True,
+    )
+    refreshed = await session.get(OtdPluginSample, res["sha256_prefix"])
+    return _serialize_otd_sample(refreshed) if refreshed else res

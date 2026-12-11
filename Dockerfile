@@ -1,3 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0-bookworm-slim AS decompiler_builder
+WORKDIR /src
+COPY tools/otd_decompiler/ ./
+RUN dotnet publish ToriiOtdDecompiler.csproj \
+    -c Release \
+    -r linux-x64 \
+    --self-contained true \
+    -p:PublishSingleFile=true \
+    -p:EnableCompressionInSingleFile=true \
+    -p:DebugType=None \
+    -o /out
+
+# ---
+
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS builder
 WORKDIR /app
 
@@ -37,6 +51,8 @@ RUN apt-get update \
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
+COPY --from=decompiler_builder /out/torii-otd-decompile /usr/local/bin/torii-otd-decompile
+RUN chmod +x /usr/local/bin/torii-otd-decompile
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app /app
 

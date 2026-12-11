@@ -1,0 +1,3410 @@
+{
+  "0019e694680236c1": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "0019e694680236c1",
+    "sha256": "0019e694680236c141f25652729ba72d96b3730c79b5bea28c7a3a29458def16",
+    "version": "1.1.1"
+  },
+  "00cdf5acbc828699": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "00cdf5acbc828699",
+    "sha256": "00cdf5acbc82869927d8a64742f99f77d03938d170c50bd964c6ba1b008370fb",
+    "version": "3.1.1.0"
+  },
+  "00f26117b0a77b56": {
+    "dll_name": "Microsoft.Bcl.AsyncInterfaces",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "00f26117b0a77b56",
+    "sha256": "00f26117b0a77b562d5c01038d8b52f8d0b9e18b7c532e16dfae1857a19f2271",
+    "version": "1.1.2"
+  },
+  "016feb41e902b2c3": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "016feb41e902b2c3",
+    "sha256": "016feb41e902b2c3de3a5f76f4e731ca39b0044f095db5ff5bdd43fbaa3d971f",
+    "version": "1.0.2"
+  },
+  "01f986dbb1a16f68": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "01f986dbb1a16f68",
+    "sha256": "01f986dbb1a16f68c7454a3f49ccebf3f6b434a0613e97aa9f81d857054dddee",
+    "version": "1.2.1"
+  },
+  "022533684883d722": {
+    "dll_name": "WindowsPenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "022533684883d722",
+    "sha256": "022533684883d722aac3132b1be2aaa2ee198bb94e71806b22f6a287363e682f",
+    "version": "0.5.3"
+  },
+  "02c0eaa38d09b08b": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "02c0eaa38d09b08b",
+    "sha256": "02c0eaa38d09b08be901870d7dc4a0e14e58c54ec071254214ae50834d61aded",
+    "version": "1.0.3"
+  },
+  "033e97621534c315": {
+    "dll_name": "WirelessKitAddon.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "033e97621534c315",
+    "sha256": "033e97621534c31581af3f3765529ee3bc25bc62436479147a6428b6cfefdb3f",
+    "version": "1.0.0"
+  },
+  "03c8ab0eb8370567": {
+    "dll_name": "VMulti",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "03c8ab0eb8370567",
+    "sha256": "03c8ab0eb8370567595da8e66cdf439bfa609090d02f3456db6aa8560344085c",
+    "version": "0.5.5"
+  },
+  "03f21a8aa08e3f54": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "03f21a8aa08e3f54",
+    "sha256": "03f21a8aa08e3f54f8d251433dc89112f03dff0f9f18236e0261ebf067ecf56b",
+    "version": "0.2.2.2"
+  },
+  "0427bd053062d81f": {
+    "dll_name": "WindowsInk",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "0427bd053062d81f",
+    "sha256": "0427bd053062d81f0028470c276e27fea089ffc62c0d2ef923a4edc73b007626",
+    "version": "0.5.0"
+  },
+  "04fa16a5b6cf5618": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "04fa16a5b6cf5618",
+    "sha256": "04fa16a5b6cf5618de4f0598ad6ff38192f32facd88dd67b9080e286ca195fae",
+    "version": "0.6.2"
+  },
+  "051c058a5771f758": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "051c058a5771f758",
+    "sha256": "051c058a5771f7586eb1860a42117c91418a94f60aaff9ad185ddcc582d2c76f",
+    "version": "0.1.5.0"
+  },
+  "0522881018b96e1e": {
+    "dll_name": "System.Diagnostics.DiagnosticSource",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "0522881018b96e1e",
+    "sha256": "0522881018b96e1e93fb9a801c201d6e34fe5a936cc76b7bb82c360127ef6ea3",
+    "version": "1.1.2"
+  },
+  "06e0bd84669c2539": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "06e0bd84669c2539",
+    "sha256": "06e0bd84669c2539dfc576230022bdde04195e0bcdd783c085b89308dcc7502a",
+    "version": "1.1.0.0"
+  },
+  "071932a092bbabec": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "071932a092bbabec",
+    "sha256": "071932a092bbabec75a985e41479dfe8a1840953e6afe71959ac0e34a83517a3",
+    "version": "1.0.8"
+  },
+  "07afe711b4b3c57d": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "07afe711b4b3c57d",
+    "sha256": "07afe711b4b3c57dc1c5f35ab1cf9615bc23b1d9d280a3ed05a8b53b0ea7e6fb",
+    "version": "1.0.1"
+  },
+  "087fd668d7cc4838": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "087fd668d7cc4838",
+    "sha256": "087fd668d7cc4838f030048690833405498204d0327948a5e47a4ed758c33481",
+    "version": "0.1.0.0"
+  },
+  "090ac9c96ceb2881": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "090ac9c96ceb2881",
+    "sha256": "090ac9c96ceb288114eb1f9c2fd36c7cb542e137585c2b6f484758a71c5db8ee",
+    "version": "1.1.5"
+  },
+  "0955cca31f5ce831": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "0955cca31f5ce831",
+    "sha256": "0955cca31f5ce831f33af34ef362e034f357341bf45be80c7224594cb0111236",
+    "version": "1.1.6"
+  },
+  "096567acbbba2780": {
+    "dll_name": "StreamJsonRpc",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "096567acbbba2780",
+    "sha256": "096567acbbba2780801dca04df364a4d4d1ebb4fa2bfa883cba1f3f1c0c188e2",
+    "version": "1.1.2"
+  },
+  "09d2e89e167c3f9d": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "09d2e89e167c3f9d",
+    "sha256": "09d2e89e167c3f9dc2da23c90cebece03d995d3f12d729d7194940cc6b736468",
+    "version": "0.4.1"
+  },
+  "0a799a521534327d": {
+    "dll_name": "OpenTabletDriver.Plugin",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "0a799a521534327d",
+    "sha256": "0a799a521534327d7769ceaabbdd9322d10225b3c1264fe2c1a72d197013dde4",
+    "version": "0.1.5"
+  },
+  "0ab4323b2548be77": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "0ab4323b2548be77",
+    "sha256": "0ab4323b2548be773e9568b6286bf9d970addd2cffc431eab58e802e7251f6cc",
+    "version": "1.0.3"
+  },
+  "0aba4e5aebda4293": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "0aba4e5aebda4293",
+    "sha256": "0aba4e5aebda4293869be74d994528c6301fd7de824204d7e8e63e1b1a1eab86",
+    "version": "1.0.0.0"
+  },
+  "0ad17addbe778ee6": {
+    "dll_name": "OTD.UX.Remote.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "0ad17addbe778ee6",
+    "sha256": "0ad17addbe778ee6209a4ceba6fc67e35874fc5fdca8ba2be4be075ea0446f47",
+    "version": "1.1.1"
+  },
+  "0b741cb5de4541ce": {
+    "dll_name": "Preset.Binding",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "0b741cb5de4541ce",
+    "sha256": "0b741cb5de4541ce298a8edbe9c5fbeaeece01f337a90a5f9f4970111b0982ff",
+    "version": "1.0.0"
+  },
+  "0bc5941a811f2152": {
+    "dll_name": "ScriptRunner",
+    "owner": "Kuuuube",
+    "plugin_name": "ScriptRunner",
+    "sha16": "0bc5941a811f2152",
+    "sha256": "0bc5941a811f215298a842f91c1ba4d55e316b124ac4d0e0a0688b0bfd04d92f",
+    "version": "0.5.0"
+  },
+  "0c0f334736bb17bc": {
+    "dll_name": "PenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "0c0f334736bb17bc",
+    "sha256": "0c0f334736bb17bc9c121f9cf0fc69bea4f4d3c116fff23debec74a2e1288bef",
+    "version": "0.5.2"
+  },
+  "0c16a5123d7d1128": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "0c16a5123d7d1128",
+    "sha256": "0c16a5123d7d1128884edd868ea2588d063ccd3e14099d7b58c22b9186f3a17b",
+    "version": "0.3.1"
+  },
+  "0c4cea9c11848e8b": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "0c4cea9c11848e8b",
+    "sha256": "0c4cea9c11848e8ba8518c81b2f7d0eff319ce38338cd93f9459f6a3bc93df4e",
+    "version": "0.3.2.1"
+  },
+  "0d200a3f2aa025be": {
+    "dll_name": "Touch-Gestures.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Touch Gestures Installer",
+    "sha16": "0d200a3f2aa025be",
+    "sha256": "0d200a3f2aa025bebd4080bdc4b9a588bedfbbab5a4806c33946b7a2d63bc6fe",
+    "version": "1.0.2"
+  },
+  "0d52068a5c8adfd7": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "0d52068a5c8adfd7",
+    "sha256": "0d52068a5c8adfd7565f60c9478f3ee54e03b6dc8e1bdea2387252676e2332cb",
+    "version": "1.2.1.0"
+  },
+  "0ddcb3794c87d234": {
+    "dll_name": "PrecisionControl",
+    "owner": "Skyborg",
+    "plugin_name": "Precision Control",
+    "sha16": "0ddcb3794c87d234",
+    "sha256": "0ddcb3794c87d234c5c6b558ad2177ff2a0621c6d3809a708262778f49bd8f98",
+    "version": "0.2.2.0"
+  },
+  "100b7f91b52a51dd": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "100b7f91b52a51dd",
+    "sha256": "100b7f91b52a51dd3b78df95c35dacfdf8d31d67339cffa29a58601d307da49b",
+    "version": "1.0.8"
+  },
+  "1030f35d9f2b7727": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "1030f35d9f2b7727",
+    "sha256": "1030f35d9f2b7727a1e2e47d424a7d5ae314261878140ef5b45caaf6061e2ce8",
+    "version": "1.2.1"
+  },
+  "104f68733979b5e3": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "104f68733979b5e3",
+    "sha256": "104f68733979b5e3afb9e38bb3c7d86de7e8335ee3d4d34950aaa003a29510fe",
+    "version": "0.3.2.1"
+  },
+  "10d430e96f6fad3d": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "10d430e96f6fad3d",
+    "sha256": "10d430e96f6fad3d886c82c086b9aa8345160f57b5efc80b13586d423efd7992",
+    "version": "0.3.1"
+  },
+  "115dbc0702c93c6c": {
+    "dll_name": "Touch-Gestures.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Touch Gestures Installer",
+    "sha16": "115dbc0702c93c6c",
+    "sha256": "115dbc0702c93c6cd870d7b3a3e750f05f1aedc2f2c9a1880333a5bdd155dbc3",
+    "version": "1.0.2"
+  },
+  "1174b55202148a81": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "1174b55202148a81",
+    "sha256": "1174b55202148a813f8f5dacfbe2a55f975d3443244ac9876cbd3f7d36641cc8",
+    "version": "0.3.2.2"
+  },
+  "11d3f78368db75eb": {
+    "dll_name": "OpenKneeboard-OTDIPC",
+    "owner": "Fred Emmott",
+    "plugin_name": "OpenKneeboard OTD-IPC",
+    "sha16": "11d3f78368db75eb",
+    "sha256": "11d3f78368db75eb8977dca2bf7365537fc3b60884d158df71f4e4efa304ea21",
+    "version": "1.0.0.44"
+  },
+  "1304598f9b577f2a": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "1304598f9b577f2a",
+    "sha256": "1304598f9b577f2a433878745f4600f7d59ac446256b217db2e2b348fee62e44",
+    "version": "1.1.6"
+  },
+  "158a500919a93256": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "158a500919a93256",
+    "sha256": "158a500919a9325671e3e4e519f39697b35ca3a535ee4354575e28067c1ebdc3",
+    "version": "0.2.2.0"
+  },
+  "15ac1abbe85afeb9": {
+    "dll_name": "CustomFilter",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "15ac1abbe85afeb9",
+    "sha256": "15ac1abbe85afeb9859412b5b4ed845304058e512fad25f9521495513307ad3c",
+    "version": "2.2.0.0"
+  },
+  "1631da293119cf33": {
+    "dll_name": "VMultiMode",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "1631da293119cf33",
+    "sha256": "1631da293119cf3398565a787f037b255afddbd0da53cc3a26d22100da12edef",
+    "version": "0.5.1"
+  },
+  "17602f5a0207757a": {
+    "dll_name": "OTD.Backport",
+    "owner": "Gess1t",
+    "plugin_name": "OTD.Backport",
+    "sha16": "17602f5a0207757a",
+    "sha256": "17602f5a0207757a6720da8f4362e6435ba5e88f29a2f1e26119ccee9d5c3797",
+    "version": "1.0.1"
+  },
+  "17b884e16e0a5844": {
+    "dll_name": "WindowsInk",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "17b884e16e0a5844",
+    "sha256": "17b884e16e0a58445a8932ff387e37e2c231b6213900b6b6d2f3a78967df8666",
+    "version": "0.5.5"
+  },
+  "17e439db49feffd1": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "17e439db49feffd1",
+    "sha256": "17e439db49feffd1a4693181b4534ae70f33042270c176087a200ab693559343",
+    "version": "3.1.2.0"
+  },
+  "1807e128805f71d3": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "1807e128805f71d3",
+    "sha256": "1807e128805f71d3d261f48cd64cdb4448ebe87b3b59998e43c5f4c776660072",
+    "version": "1.2.0"
+  },
+  "189159a32e31c7cd": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "189159a32e31c7cd",
+    "sha256": "189159a32e31c7cd084e128a378224f7a1849ee7f8ef8ce05aea08f0feade20f",
+    "version": "0.3.0"
+  },
+  "19ffe7aa3cbb21bc": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "19ffe7aa3cbb21bc",
+    "sha256": "19ffe7aa3cbb21bc2a7377f51a05b2285f1ff79b9046cefa1b3ffb8528836ddf",
+    "version": "1.1.2"
+  },
+  "1ae42e05a62e9e12": {
+    "dll_name": "HawkuFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "HawkuFilters",
+    "sha16": "1ae42e05a62e9e12",
+    "sha256": "1ae42e05a62e9e12b634e10617065a15134566788f294190ae29b02444c62b32",
+    "version": "0.1.1.0"
+  },
+  "1b1459bd7812748a": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "1b1459bd7812748a",
+    "sha256": "1b1459bd7812748a5eea7c31757477c57ed2b020f3cc5ee868fd740046107970",
+    "version": "0.3.1"
+  },
+  "1b8db67416be240d": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "1b8db67416be240d",
+    "sha256": "1b8db67416be240dc2092f9b0a2bcbb988530ef8ec5a70bf2538fd313264bf96",
+    "version": "0.1.5"
+  },
+  "1c0672197a17f4a7": {
+    "dll_name": "Chatter_Generator",
+    "owner": "Kuuuube",
+    "plugin_name": "Chatter Generator",
+    "sha16": "1c0672197a17f4a7",
+    "sha256": "1c0672197a17f4a79ce0f4ddee042f6fa6de54f05f37eba4325ccaadf01a5a6c",
+    "version": "0.2.1.0"
+  },
+  "1c8aff5185ffa08b": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "1c8aff5185ffa08b",
+    "sha256": "1c8aff5185ffa08b46d0b4b50ee3e91df5285b048b7828e082241e751c32993a",
+    "version": "1.1.0.0"
+  },
+  "1daab30bb91f9882": {
+    "dll_name": "MabletMapping",
+    "owner": "shmkle",
+    "plugin_name": "MabletMapping",
+    "sha16": "1daab30bb91f9882",
+    "sha256": "1daab30bb91f98827867e0932bef3621e5667bf684d246169804847faf8ca86b",
+    "version": "1.2.1"
+  },
+  "1e922e7ceaed1be4": {
+    "dll_name": "Numbers",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "1e922e7ceaed1be4",
+    "sha256": "1e922e7ceaed1be4b2ced5269ef4d3baa3e2dcd62f397de6ea0f122c911936f2",
+    "version": "2.3.0.0"
+  },
+  "1f89988ae6f9458f": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "1f89988ae6f9458f",
+    "sha256": "1f89988ae6f9458fd335c6bf49200ba39514a1a754d38971ddc89c08b3be8697",
+    "version": "1.0.1"
+  },
+  "20b5130038aae5fe": {
+    "dll_name": "VMultiMode",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "20b5130038aae5fe",
+    "sha256": "20b5130038aae5fe802b99fd8ff49091f878037f0046922b77e54199dd305267",
+    "version": "0.5.0"
+  },
+  "21133ece3b67213d": {
+    "dll_name": "VMultiMode",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "21133ece3b67213d",
+    "sha256": "21133ece3b67213d4425f18e6ef71c84162dcbdb46b7b045e9960b70eeb59f68",
+    "version": "0.5.5"
+  },
+  "21392a5fa8d00f4f": {
+    "dll_name": "EmbedIO",
+    "owner": "nzbasic",
+    "plugin_name": "nzbasic's Hand Speed Viewer",
+    "sha16": "21392a5fa8d00f4f",
+    "sha256": "21392a5fa8d00f4fed9450f7fabd2c8e5dd30cba73525c35f37584e17c639e2b",
+    "version": "1.4.0"
+  },
+  "2181f718b54639aa": {
+    "dll_name": "Flip_Axes",
+    "owner": "Kuuuube",
+    "plugin_name": "Flip Axes",
+    "sha16": "2181f718b54639aa",
+    "sha256": "2181f718b54639aacdc8f89ef57c0f916055400eaf45263f3dcc5b9bbb5b29db",
+    "version": "0.0.4.0"
+  },
+  "218f71ea31cc384c": {
+    "dll_name": "Tablet_Debounce",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Debounce",
+    "sha16": "218f71ea31cc384c",
+    "sha256": "218f71ea31cc384c3d275334be0afef7fe7cc0571549e56252a1eb7963ed83ff",
+    "version": "0.1.2.0"
+  },
+  "21c5cb1eb5bd76f8": {
+    "dll_name": "MoonlightSuite",
+    "owner": "cfm-miku-en",
+    "plugin_name": "moonlight suite",
+    "sha16": "21c5cb1eb5bd76f8",
+    "sha256": "21c5cb1eb5bd76f82c2da327c8fbf237d5a42c042df9b4d49e5620f06a1f0060",
+    "version": "2.0.0.0"
+  },
+  "22a3bc80ff4d8595": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "22a3bc80ff4d8595",
+    "sha256": "22a3bc80ff4d85950f57daaf6e1d00db45027d7250a3648da825f798f86aa465",
+    "version": "1.2.1"
+  },
+  "23956e7e02e8e15d": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "23956e7e02e8e15d",
+    "sha256": "23956e7e02e8e15d4a7fef5be34b9a1b19f41cd033cf5f0e29813d7fdec3f26a",
+    "version": "1.0.0"
+  },
+  "23b5dbcda099fea6": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "23b5dbcda099fea6",
+    "sha256": "23b5dbcda099fea61cbcbb4eb35d5d32754ee14caa34b6529a47770125aa2662",
+    "version": "1.1.0"
+  },
+  "248931d9cd934afc": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "248931d9cd934afc",
+    "sha256": "248931d9cd934afca244bc0e07a28fd8c43f76a9a774ebdc3ffda4495622f145",
+    "version": "1.0.2"
+  },
+  "266861cf989198f7": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "266861cf989198f7",
+    "sha256": "266861cf989198f7175f11fbef6496071d9cd73c86d4e59030836c00ad16c9c3",
+    "version": "0.2.2.2"
+  },
+  "26c8aa908c4a09c3": {
+    "dll_name": "Flip_Axes",
+    "owner": "Kuuuube",
+    "plugin_name": "Flip Axes",
+    "sha16": "26c8aa908c4a09c3",
+    "sha256": "26c8aa908c4a09c329af6183748b8a08b53309acb960cca24db9a214de90a23f",
+    "version": "0.0.3.0"
+  },
+  "26ff364fca496ee1": {
+    "dll_name": "AudioSwitcher.AudioApi",
+    "owner": "Adryzz",
+    "plugin_name": "AudioToggle",
+    "sha16": "26ff364fca496ee1",
+    "sha256": "26ff364fca496ee1093de596645c86731c156d81d026b5d020de46b0df053513",
+    "version": "0.5.1"
+  },
+  "2713c0da47fdd4a7": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "2713c0da47fdd4a7",
+    "sha256": "2713c0da47fdd4a755ee45c59bcec70a42e274d7251001f20e8d451c7f3a1525",
+    "version": "1.0.0"
+  },
+  "2729c6118a19375d": {
+    "dll_name": "AdditionalKeys",
+    "owner": "Gess1t",
+    "plugin_name": "Additional Keys",
+    "sha16": "2729c6118a19375d",
+    "sha256": "2729c6118a19375d39847d61044caed81bdab3e873e34824789e0545c103e88f",
+    "version": "1.0.0"
+  },
+  "2940c5e9ec70b9a3": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "2940c5e9ec70b9a3",
+    "sha256": "2940c5e9ec70b9a360a150e24092c2611ddfa2c9f3dc9a3d47bafc5bddf4fe3f",
+    "version": "0.3.2.2"
+  },
+  "29e1ac29e94e2b4d": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "29e1ac29e94e2b4d",
+    "sha256": "29e1ac29e94e2b4dfc964002752a11a0a783aaabe90de04229b8d4374d58d9de",
+    "version": "1.1.3"
+  },
+  "29feaf6f6aa8eb88": {
+    "dll_name": "libSkiaSharp",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "29feaf6f6aa8eb88",
+    "sha256": "29feaf6f6aa8eb88f0225c14dc1d9b0a9f45ab9fb6bef3ca2ab54ea8df658fd7",
+    "version": "1.0.5"
+  },
+  "2a9c048ac31859a4": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "2a9c048ac31859a4",
+    "sha256": "2a9c048ac31859a441571bbdee24a04f2ed2c1461fb9aa421dd39bb22a8e8f24",
+    "version": "1.0.2"
+  },
+  "2ade99edd126a96e": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "2ade99edd126a96e",
+    "sha256": "2ade99edd126a96e8a511dcadb969cfcf8461ccbf23ec11bedd0e8cead54ac43",
+    "version": "1.2.0.0"
+  },
+  "2b68b4282ef5ba50": {
+    "dll_name": "Microsoft.VisualStudio.Threading",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "2b68b4282ef5ba50",
+    "sha256": "2b68b4282ef5ba508f6620d25f22b804329d931c5e6176435592bb85180d35a8",
+    "version": "1.1.2"
+  },
+  "2bdfc86e0137412c": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "2bdfc86e0137412c",
+    "sha256": "2bdfc86e0137412c8e884354f38e4be81fa773dfd0b09edadcc406977a9ab299",
+    "version": "0.9.0"
+  },
+  "2c4d7480a2d73100": {
+    "dll_name": "erase_button",
+    "owner": "clarence112",
+    "plugin_name": "Erase Button",
+    "sha16": "2c4d7480a2d73100",
+    "sha256": "2c4d7480a2d73100b27af590bce8d190ab554365d2e54afd2f22eba143290d1b",
+    "version": "1.0.0"
+  },
+  "2c9d83f79f911871": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "2c9d83f79f911871",
+    "sha256": "2c9d83f79f91187188f632218261bbb566eaf2d0e96df202278e095eff11069a",
+    "version": "1.0.0"
+  },
+  "2da0d8e46f7f152a": {
+    "dll_name": "ScuffedInterp",
+    "owner": "asrfggafgsdf",
+    "plugin_name": "jaaakb's ScuffedInter-Extrapolator",
+    "sha16": "2da0d8e46f7f152a",
+    "sha256": "2da0d8e46f7f152a129e706ee9719118357dd546e4cd4f8d74a1c4407fd65a29",
+    "version": "1.1.1"
+  },
+  "2dcd7edc4a2ceff4": {
+    "dll_name": "VMulti",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "2dcd7edc4a2ceff4",
+    "sha256": "2dcd7edc4a2ceff48f2f6875d6197a50d18c726fc1cc7859e6344c9b411e3473",
+    "version": "0.5.0"
+  },
+  "2e5d7ec41980b5ea": {
+    "dll_name": "WindowsInk",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "2e5d7ec41980b5ea",
+    "sha256": "2e5d7ec41980b5ea6842a561c9f38db2cac6ba9f059db732d7b7fb07e548d97e",
+    "version": "0.5.1"
+  },
+  "2edfba3512d3ddf5": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "2edfba3512d3ddf5",
+    "sha256": "2edfba3512d3ddf502e2ebdd0143cc654f532741c01d5bfa1928c5d01077e671",
+    "version": "1.2.1"
+  },
+  "2f2a9a4e1dd60c4f": {
+    "dll_name": "slimy_scylla",
+    "owner": "Kuuuube",
+    "plugin_name": "Slimy Scylla",
+    "sha16": "2f2a9a4e1dd60c4f",
+    "sha256": "2f2a9a4e1dd60c4fcd88366de2d3f5e2b99f23a8313e8b85b6965b6027df07aa",
+    "version": "0.1.7.0"
+  },
+  "304ead92d58952ae": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "304ead92d58952ae",
+    "sha256": "304ead92d58952ae2db606b7fe89296b7466c813f7933e9b243ad2c9c862aae3",
+    "version": "1.0.3"
+  },
+  "3067f7b8cf62814e": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "3067f7b8cf62814e",
+    "sha256": "3067f7b8cf62814eaec4c0542913c10ecb7d2cef569156c933bd0e1ba7875e2d",
+    "version": "1.2.1.1"
+  },
+  "30830efe18322701": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "30830efe18322701",
+    "sha256": "30830efe18322701e62555dba821a709edc745429465a256294ae1e01ee9ef05",
+    "version": "1.1.6"
+  },
+  "30a12fb7dc3f6814": {
+    "dll_name": "HawkuFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "HawkuFilters",
+    "sha16": "30a12fb7dc3f6814",
+    "sha256": "30a12fb7dc3f68148716559d60388ee4208ddc1d6c141dd0d66314f66d8eb5c6",
+    "version": "0.1.0.0"
+  },
+  "31bad23d6944034d": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "31bad23d6944034d",
+    "sha256": "31bad23d6944034d37f3be1d787ab718d5b8c30ee9f4b9c8058839abb5c4aecf",
+    "version": "1.3.1.0"
+  },
+  "3268b1b2de384d00": {
+    "dll_name": "libSkiaSharp",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "3268b1b2de384d00",
+    "sha256": "3268b1b2de384d00ed77431fe8a1f053d2c69eee25d07dcfc352491570d63b52",
+    "version": "1.0.5"
+  },
+  "33c2a7d03e82f03a": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "33c2a7d03e82f03a",
+    "sha256": "33c2a7d03e82f03adb9b05e89c8c6c97500449f48b3adc02f082cd57f51af66a",
+    "version": "1.2.0"
+  },
+  "33d794ae73ed5a70": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "33d794ae73ed5a70",
+    "sha256": "33d794ae73ed5a704ba0b3cff6ee4d02d48c752d57602dc317f00f5ace622824",
+    "version": "1.0.5"
+  },
+  "33d8cf5a265c7115": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "33d8cf5a265c7115",
+    "sha256": "33d8cf5a265c711555419e02f3557ccb00c6914ef2134f10f3f0b3a8d86062ea",
+    "version": "0.3.2.2"
+  },
+  "33f06473458b5f1a": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "33f06473458b5f1a",
+    "sha256": "33f06473458b5f1ad7c7c84c95e7de2d6735f18f206ca99f1c66d444ed4b6147",
+    "version": "0.3.0"
+  },
+  "3429565782bdf5e4": {
+    "dll_name": "OTD.UX.Remote.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "3429565782bdf5e4",
+    "sha256": "3429565782bdf5e430b093eb810486856269738aadcc36e2492a080dc1dd0d9c",
+    "version": "1.0.2"
+  },
+  "34e6467cc1604b08": {
+    "dll_name": "CustomFilter",
+    "owner": "Adryzz",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "34e6467cc1604b08",
+    "sha256": "34e6467cc1604b08b13e39cb4c0af6c76fc1fce3d3372f3d2f7c76df624edac4",
+    "version": "1.1.0"
+  },
+  "3638eccefd918eaf": {
+    "dll_name": "AudioToggle",
+    "owner": "Adryzz",
+    "plugin_name": "AudioToggle",
+    "sha16": "3638eccefd918eaf",
+    "sha256": "3638eccefd918eaf73593c3c18058f077f0b5d9ae01ff7782333c734cedb2eb0",
+    "version": "0.5.1"
+  },
+  "363aeb236a39d4d7": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "363aeb236a39d4d7",
+    "sha256": "363aeb236a39d4d7c0d6826f6053f5addd3f0e9c9964b2545685238ea9cf4143",
+    "version": "0.3.2.2"
+  },
+  "36573511866349ef": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "36573511866349ef",
+    "sha256": "36573511866349eff555dace088a86ad84ae955aa24a94fb657e539d55d434f5",
+    "version": "1.0.4"
+  },
+  "36adcd42c1c787fc": {
+    "dll_name": "DualActionBinds",
+    "owner": "jamesbt365",
+    "plugin_name": "DualActionBinds",
+    "sha16": "36adcd42c1c787fc",
+    "sha256": "36adcd42c1c787fc5866c888b1817dae6827dbebf0074a3b2e3e070da722c131",
+    "version": "1.1.1"
+  },
+  "36b0d73cbcad92ae": {
+    "dll_name": "RadialFollow",
+    "owner": "AbstractQbit",
+    "plugin_name": "AbstractQbit's Radial Follow Smoothing",
+    "sha16": "36b0d73cbcad92ae",
+    "sha256": "36b0d73cbcad92aeb6db5f0488ec8f781763107950f9e4d2f1eb564f6ef08dbc",
+    "version": "0.1.1.0"
+  },
+  "3762ad8d45611daa": {
+    "dll_name": "WirelessKitAddon.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "3762ad8d45611daa",
+    "sha256": "3762ad8d45611daa42327f666b30a768d0849b9e4f175ab33ac0d4dbc4572ed5",
+    "version": "1.0.4"
+  },
+  "37d85d70f2591c9a": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "37d85d70f2591c9a",
+    "sha256": "37d85d70f2591c9a57aaa6afa31f9d1b0cb8fedded6315f1efb24c6166a5fde9",
+    "version": "0.3.2"
+  },
+  "38236c4988fbae4d": {
+    "dll_name": "MathNet.Numerics",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "38236c4988fbae4d",
+    "sha256": "38236c4988fbae4da93a8db22bbfa7ac277bcd9d2de68dd0e3b72dd27c0fb8cf",
+    "version": "0.2.2.2"
+  },
+  "38abf51197096724": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "38abf51197096724",
+    "sha256": "38abf511970967247d6d5b2521f4176be63e0ac23c4f3808e688f519f6d0d0b3",
+    "version": "0.1.0"
+  },
+  "390c88cab129d052": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "390c88cab129d052",
+    "sha256": "390c88cab129d0527259beffbd35ae0df31621f774171c4bbba394107ae9be74",
+    "version": "0.3.2.1"
+  },
+  "393739fda9d08624": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "393739fda9d08624",
+    "sha256": "393739fda9d086240094180c259ded5bf05c532a2946a18e4556f7283c11077c",
+    "version": "1.0.5"
+  },
+  "39a9fc70a1ab0b89": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "39a9fc70a1ab0b89",
+    "sha256": "39a9fc70a1ab0b89d0fa4d5a7e967ae5f9be82f22eaadf1dd73061925db347fc",
+    "version": "1.4.0"
+  },
+  "3c1f5275bcdad533": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "3c1f5275bcdad533",
+    "sha256": "3c1f5275bcdad5334c1dd4dc9be2c48fdd22e209e61f2fd92be8bc5f28c0624c",
+    "version": "0.1.3"
+  },
+  "3c7fedff9e0a3200": {
+    "dll_name": "RadialFollow",
+    "owner": "AbstractQbit",
+    "plugin_name": "AbstractQbit's Radial Follow Smoothing",
+    "sha16": "3c7fedff9e0a3200",
+    "sha256": "3c7fedff9e0a32001173d054ca58fff1379d127d54b800c726c550ecc041c4be",
+    "version": "0.1.0.0"
+  },
+  "3d54deedbd42fd84": {
+    "dll_name": "CustomFilter",
+    "owner": "Adryzz",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "3d54deedbd42fd84",
+    "sha256": "3d54deedbd42fd841141505cf75a5421f40e612fefa95c6320e135a0284ffa23",
+    "version": "2.1.0"
+  },
+  "3e0dfdb0066d378f": {
+    "dll_name": "CommunityToolkit.Mvvm",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "3e0dfdb0066d378f",
+    "sha256": "3e0dfdb0066d378faa69cb729920da73039cf45d802a4e5866fd3600f0c96d7c",
+    "version": "1.0.5"
+  },
+  "3f42a7d5ecd0e0f2": {
+    "dll_name": "AdditionalKeys",
+    "owner": "Gess1t",
+    "plugin_name": "Additional Keys",
+    "sha16": "3f42a7d5ecd0e0f2",
+    "sha256": "3f42a7d5ecd0e0f219311831d94dd9b07196a7f4d38192d5dd8d2ef6c4d58ac4",
+    "version": "1.0.0"
+  },
+  "403ea1a3d187e3e3": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "403ea1a3d187e3e3",
+    "sha256": "403ea1a3d187e3e3d3c6f996b9f930dc5b82ff4fbe0aacfea87689a16b94c40a",
+    "version": "1.0.5"
+  },
+  "406b612b01bb3f16": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "406b612b01bb3f16",
+    "sha256": "406b612b01bb3f16ddd8a839701e0b9d8aa50bef32634597ec29b6f54967f08e",
+    "version": "1.1.0.0"
+  },
+  "40aef14d4aad232b": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "40aef14d4aad232b",
+    "sha256": "40aef14d4aad232b738d0b47716a6b820918f5cec5f72071aa1bf21266dea7ad",
+    "version": "1.2.1"
+  },
+  "41b7cbb0efcbf3cc": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "41b7cbb0efcbf3cc",
+    "sha256": "41b7cbb0efcbf3cc8a43061d513accfaa61d203234237c0dbc2c2e13a47c7ff5",
+    "version": "0.4.2"
+  },
+  "439a59baa5bd6a92": {
+    "dll_name": "AudioToggle",
+    "owner": "Adryzz",
+    "plugin_name": "AudioToggle",
+    "sha16": "439a59baa5bd6a92",
+    "sha256": "439a59baa5bd6a9292c5cf9f1fd7fe60a18aae71dad69ec9089c67120b638825",
+    "version": "0.4.0"
+  },
+  "43f3afc79955820c": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "43f3afc79955820c",
+    "sha256": "43f3afc79955820cfc58525bbb61b75d7a5c96d745fcfa448a7436c976484ffa",
+    "version": "2.0.0.0"
+  },
+  "4406e61deb622af3": {
+    "dll_name": "Antlr4.Runtime.Standard",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "4406e61deb622af3",
+    "sha256": "4406e61deb622af35bcef1f0973f10e4d8a0c1b7d9b707c89dd7832cd228e3a6",
+    "version": "2.3.0.0"
+  },
+  "4423b04eda042f01": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "4423b04eda042f01",
+    "sha256": "4423b04eda042f01684008671bf80ef0ab752d4eff617091f7aa0ccc8b2b504a",
+    "version": "0.2.1.0"
+  },
+  "45209cb845fd0339": {
+    "dll_name": "Wheel-Addon.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Wheel Addon",
+    "sha16": "45209cb845fd0339",
+    "sha256": "45209cb845fd0339a7305a16149db3095a7d2973cf92e32821f7d6a71ff3a7f9",
+    "version": "1.0.7"
+  },
+  "45c3f501e416e5cd": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "45c3f501e416e5cd",
+    "sha256": "45c3f501e416e5cd1f17de3d925b60724590c1ba7f2533b4efe2292d79ed9508",
+    "version": "1.2.3"
+  },
+  "45f6704005368af5": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "45f6704005368af5",
+    "sha256": "45f6704005368af58b6dce2859c5e2d2e6d23b2886e6e4882b6fb3a1d1265ed3",
+    "version": "1.1.6"
+  },
+  "4669be9faece463f": {
+    "dll_name": "DevocubFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "DevocubFilters",
+    "sha16": "4669be9faece463f",
+    "sha256": "4669be9faece463fa8f086fa6af9acc9d86eacffbe1600a20e665854bef496ec",
+    "version": "0.3.0.0"
+  },
+  "47079b9ef82271ce": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "47079b9ef82271ce",
+    "sha256": "47079b9ef82271ce6e3c17ca85abe90c65c093d478ac3aa3ce975e0831b04863",
+    "version": "1.0.4"
+  },
+  "4734072fb4f804e3": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "4734072fb4f804e3",
+    "sha256": "4734072fb4f804e3017351ea81ede3fb9b42a79c4f21e097b27e7bb880ac56ed",
+    "version": "0.3.0.0"
+  },
+  "481a5687fdf46ebf": {
+    "dll_name": "RadialFollow",
+    "owner": "AbstractQbit",
+    "plugin_name": "AbstractQbit's Radial Follow Smoothing",
+    "sha16": "481a5687fdf46ebf",
+    "sha256": "481a5687fdf46ebf715342f5c24c85743c49408f5d467d957df8854661743d87",
+    "version": "0.1.2.0"
+  },
+  "48a909c55c80a742": {
+    "dll_name": "slimy_scylla",
+    "owner": "Kuuuube",
+    "plugin_name": "Slimy Scylla",
+    "sha16": "48a909c55c80a742",
+    "sha256": "48a909c55c80a7422cee6b10ebc4f912ce9c1cab238238669cc40c65bbb1d0ca",
+    "version": "0.1.6.0"
+  },
+  "496d310c74d1ae0a": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "496d310c74d1ae0a",
+    "sha256": "496d310c74d1ae0a63c5fc63fda49d7560380fbbb6079f00cbdaae3a3f6e355a",
+    "version": "1.0.4"
+  },
+  "4a1504328ea5d0c0": {
+    "dll_name": "OpenKneeboard-OTDIPC",
+    "owner": "Fred Emmott",
+    "plugin_name": "OpenKneeboard OTD-IPC",
+    "sha16": "4a1504328ea5d0c0",
+    "sha256": "4a1504328ea5d0c043bda24378bf4fbacbc6e192bb5ca5ab83e65ca5fad44e6e",
+    "version": "1.0.2.60"
+  },
+  "4a36b567da80a770": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "4a36b567da80a770",
+    "sha256": "4a36b567da80a770028530f4a6710e4da4ae8d9c3911aa97af07e39f968b0a78",
+    "version": "1.0.5"
+  },
+  "4b27b35efae31b5c": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "4b27b35efae31b5c",
+    "sha256": "4b27b35efae31b5cf3025a552aeceedb081059f95110c446f7f7f06f9fba5130",
+    "version": "0.2.0.0"
+  },
+  "4b54854fd8dbccf4": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "4b54854fd8dbccf4",
+    "sha256": "4b54854fd8dbccf491dd78b82d42dfa3dfa28812aeecdbfb8b5e637fe89281c5",
+    "version": "0.4.1"
+  },
+  "4b68a4b3222910b7": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "4b68a4b3222910b7",
+    "sha256": "4b68a4b3222910b7cc7c0878362b3a16aeee6a8dedb40ea4cf2fbc5935f7b9c4",
+    "version": "0.1.2.0"
+  },
+  "4c4e53f4005e2298": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "4c4e53f4005e2298",
+    "sha256": "4c4e53f4005e22980c2b2b8049e9194c9e129fd6c72ba7925e883ceb5f8b7d35",
+    "version": "1.1.3"
+  },
+  "4c6bfe2d43106975": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "4c6bfe2d43106975",
+    "sha256": "4c6bfe2d431069756a5c865321541fa0c9419a5c0d77f9d74d46e4e22de9e073",
+    "version": "1.2.1"
+  },
+  "4e1f9f0ea7331e8a": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "4e1f9f0ea7331e8a",
+    "sha256": "4e1f9f0ea7331e8ae3cad53503324b8a1695d3b59e16bc0f86f18e7bc5952c5f",
+    "version": "1.1.3"
+  },
+  "4f64d1b2de35864b": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "4f64d1b2de35864b",
+    "sha256": "4f64d1b2de35864b2af4509d6a4999984a18c16a68f14b3796f771642b77ae7e",
+    "version": "3.0.0.0"
+  },
+  "5034582905705500": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "5034582905705500",
+    "sha256": "50345829057055000835ec07c45d6e5a8e77e02950830d81aee1f6d28c6c915c",
+    "version": "0.1.5"
+  },
+  "507b12d64db90d46": {
+    "dll_name": "Tablet_Debounce",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Debounce",
+    "sha16": "507b12d64db90d46",
+    "sha256": "507b12d64db90d46e006e20a54534c966433a13b986ddb942be6a7f0f1790cdb",
+    "version": "0.1.1.0"
+  },
+  "5100b84cd96de810": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "5100b84cd96de810",
+    "sha256": "5100b84cd96de8102f432fd640fc861c9a3b75b096ceae6c8981282c8b9accb1",
+    "version": "1.0.2"
+  },
+  "546678c3faa69d6e": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "546678c3faa69d6e",
+    "sha256": "546678c3faa69d6e712624516784d030786fcde4afc4fb0761b478308c5c02c9",
+    "version": "0.2.2.0"
+  },
+  "561a7ee23af02974": {
+    "dll_name": "OemKill",
+    "owner": "X9VoiD",
+    "plugin_name": "OemKill",
+    "sha16": "561a7ee23af02974",
+    "sha256": "561a7ee23af0297419e63330863e6bf021df8c5a19fc8cf34d1995351c064ba3",
+    "version": "0.2.2.2"
+  },
+  "5755649fdf01de6b": {
+    "dll_name": "ScuffedInterp",
+    "owner": "asrfggafgsdf",
+    "plugin_name": "jaaakb's ScuffedInter-Extrapolator",
+    "sha16": "5755649fdf01de6b",
+    "sha256": "5755649fdf01de6b11638c0791b54c331d719c8f3e8ff887af84f21cefe5b2a9",
+    "version": "1.0.1"
+  },
+  "58c5a2753923838d": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "58c5a2753923838d",
+    "sha256": "58c5a2753923838d25fb1d3b54ad7a1ebf46cf7c54207808c3306819f6b403bb",
+    "version": "1.1.2"
+  },
+  "59495cb20362df52": {
+    "dll_name": "PenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "59495cb20362df52",
+    "sha256": "59495cb20362df52ad3f38dc63757b3fbd0cf531096db64135fa98e2fe23ad01",
+    "version": "0.5.3"
+  },
+  "598b6af05631960b": {
+    "dll_name": "WindowsPenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "598b6af05631960b",
+    "sha256": "598b6af05631960b77ace4764fb932aee1cdd412f8366b04c44552bb8d814550",
+    "version": "0.5.6"
+  },
+  "5a63f30dd234b7cb": {
+    "dll_name": "MessagePack",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "5a63f30dd234b7cb",
+    "sha256": "5a63f30dd234b7cb73fd7da563e171219c89f5e989e9208abc7d18a1b5430676",
+    "version": "1.1.2"
+  },
+  "5a8386c60872e271": {
+    "dll_name": "SinCursor",
+    "owner": "AbstractQbit",
+    "plugin_name": "sin(cursor)",
+    "sha16": "5a8386c60872e271",
+    "sha256": "5a8386c60872e271f481397c17daa2a522d06dd5c25ae2590c6135e14dd22347",
+    "version": "0.1.0.0"
+  },
+  "5cc90f13d9a9066e": {
+    "dll_name": "VMulti",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "5cc90f13d9a9066e",
+    "sha256": "5cc90f13d9a9066efe2a27575a6d3f3b9f26ce2b4b91a8c8709a8f7db9e0a257",
+    "version": "0.5.1"
+  },
+  "5cf48772e7157270": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "5cf48772e7157270",
+    "sha256": "5cf48772e715727049bbfbeb2394216741c14c6e7ebf58416eee1511fcdc7e7a",
+    "version": "1.0.4"
+  },
+  "5d04238772d8a810": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "5d04238772d8a810",
+    "sha256": "5d04238772d8a810a40d189694f5e7657be5d402ffe74a72f7426ae39b7096c6",
+    "version": "1.1.6"
+  },
+  "5e2459d75874fd84": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "5e2459d75874fd84",
+    "sha256": "5e2459d75874fd844a6cb6ec2f030a6f13ccca9127874da0780fd04f965741e6",
+    "version": "1.0.3"
+  },
+  "5ea665de1ce35d12": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "5ea665de1ce35d12",
+    "sha256": "5ea665de1ce35d12d30ef65a87274142920ac27ace64af3a8c8017b93842f193",
+    "version": "1.1.5"
+  },
+  "5f3fe3a1ce54c498": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "5f3fe3a1ce54c498",
+    "sha256": "5f3fe3a1ce54c498a4612675085c0eaef01ecc4e4e34eda45b369319d7b41a68",
+    "version": "0.4.1"
+  },
+  "5fd0bf26ec366b2a": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "5fd0bf26ec366b2a",
+    "sha256": "5fd0bf26ec366b2a7f2d2b0af5dee484f30045a3b9368b4399820263c46d2fdb",
+    "version": "0.3.2.2"
+  },
+  "5fd23eb17e3a8812": {
+    "dll_name": "Gess1t's Area Randomizer",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "5fd23eb17e3a8812",
+    "sha256": "5fd23eb17e3a88123bd7531e545161a09cc9eb3740365bd3ba399f18d7e82bce",
+    "version": "1.1.2"
+  },
+  "5fd4c1b17d57d5c0": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "5fd4c1b17d57d5c0",
+    "sha256": "5fd4c1b17d57d5c0d54a0b64e9b771d7bf38164ef47c124fa354a97bf5095c34",
+    "version": "0.4.1"
+  },
+  "602a68b37577a30f": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "602a68b37577a30f",
+    "sha256": "602a68b37577a30f95f5bc89686004630532a8623b1260f22c1e44447ff1c7fd",
+    "version": "0.1.3.0"
+  },
+  "6090bd6a4eae87b2": {
+    "dll_name": "HawkuFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "HawkuFilters",
+    "sha16": "6090bd6a4eae87b2",
+    "sha256": "6090bd6a4eae87b24289ebb43a3a2277481a7e38e01c77a9e5b38d6cd8ea9092",
+    "version": "0.2.0.0"
+  },
+  "60abc00e94dd7749": {
+    "dll_name": "VMultiMode",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "60abc00e94dd7749",
+    "sha256": "60abc00e94dd77498f52d81a0775735fc7b359d9a78c90543f72e22c6e2fe9ac",
+    "version": "0.5.2"
+  },
+  "60c396d0f0792795": {
+    "dll_name": "monitor_toggle",
+    "owner": "Kuuuube",
+    "plugin_name": "Monitor Toggle",
+    "sha16": "60c396d0f0792795",
+    "sha256": "60c396d0f0792795b08bb79f733fcc0fa93b8be59caf3912aa3dd99533959398",
+    "version": "0.0.2.0"
+  },
+  "611202707f4ae1ea": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "611202707f4ae1ea",
+    "sha256": "611202707f4ae1ea9e5a0f37a6a69396e1d080b42fcf3ad0b2abded4f3258608",
+    "version": "1.0.0"
+  },
+  "6123a5babf7835cc": {
+    "dll_name": "nahkd123.StrokeSnapping",
+    "owner": "nahkd123",
+    "plugin_name": "Stroke Snapping",
+    "sha16": "6123a5babf7835cc",
+    "sha256": "6123a5babf7835cc76cf82909be90f211f0996cfa192c5b14265919c7e5b60f5",
+    "version": "1.0.0.0"
+  },
+  "6132cbbfcdc9b33c": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "Drag Threshold",
+    "sha16": "6132cbbfcdc9b33c",
+    "sha256": "6132cbbfcdc9b33c0ac8d51cb72d9c0ba9d7e073b7ca2c1bc05958b1c6da9cac",
+    "version": "0.1.3"
+  },
+  "6174e2970c5bfd77": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "6174e2970c5bfd77",
+    "sha256": "6174e2970c5bfd7784d9655627c1c89871baec6334f1bd2e41a422f981b5343e",
+    "version": "1.0.3"
+  },
+  "617940f4642d0453": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "617940f4642d0453",
+    "sha256": "617940f4642d0453b08462d68b4f999ccbf361a81e197fb20155beb4e1800f39",
+    "version": "0.3.1"
+  },
+  "61db1ac1c5b76353": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "61db1ac1c5b76353",
+    "sha256": "61db1ac1c5b7635309ecfa868fa7ca30f24fbe03937a05c9fa87486402302f73",
+    "version": "1.1.3"
+  },
+  "62994577dc439748": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "62994577dc439748",
+    "sha256": "62994577dc439748f5b34ab87da21eb16b75adfdea52ae11b015904b386974e4",
+    "version": "0.6.5"
+  },
+  "6418e3c05ed6fcf2": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "6418e3c05ed6fcf2",
+    "sha256": "6418e3c05ed6fcf29c19fd0b03782355e4fd494bcc457d33ffbcaaf3fced36aa",
+    "version": "1.0.0"
+  },
+  "649df88681bcf0e4": {
+    "dll_name": "CycleBind",
+    "owner": "Ashesh3",
+    "plugin_name": "Cycle Keybind",
+    "sha16": "649df88681bcf0e4",
+    "sha256": "649df88681bcf0e4d0af738ffdde3717f925a9fc290c4ac9ab507ee9ffda4a77",
+    "version": "0.1.0.0"
+  },
+  "65248056badfafd8": {
+    "dll_name": "RadialFollow",
+    "owner": "AbstractQbit",
+    "plugin_name": "AbstractQbit's Radial Follow Smoothing",
+    "sha16": "65248056badfafd8",
+    "sha256": "65248056badfafd8ae206a4cde46736a38ced984df536dc053cd6e4fbb31d3f0",
+    "version": "0.1.3.0"
+  },
+  "67247d709022e256": {
+    "dll_name": "Tablet_Debounce",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Debounce",
+    "sha16": "67247d709022e256",
+    "sha256": "67247d709022e256ffb8ef78b3a79c5075b3f4fc21735734eae8dab59519db4d",
+    "version": "0.1.0.0"
+  },
+  "679c21fc3ddfd044": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "679c21fc3ddfd044",
+    "sha256": "679c21fc3ddfd04432026d6a8a3ec479603afcd8e94a6e2908ea4612a715cff4",
+    "version": "1.2.0.0"
+  },
+  "69508a1dccda0fe9": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "69508a1dccda0fe9",
+    "sha256": "69508a1dccda0fe9f17cf3e7386790ac30a285b1a0dbbefb8c23496636a4e80c",
+    "version": "1.1.2"
+  },
+  "6aba436a0d50fc0b": {
+    "dll_name": "HandSpeed",
+    "owner": "nzbasic",
+    "plugin_name": "nzbasic's Hand Speed Viewer",
+    "sha16": "6aba436a0d50fc0b",
+    "sha256": "6aba436a0d50fc0b407a7f064975d7833a2862728a2722d0a0403b16d039b469",
+    "version": "1.3.0"
+  },
+  "6b2f0dfeec992b97": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "6b2f0dfeec992b97",
+    "sha256": "6b2f0dfeec992b97e2478fe93fb836aaa1cc8bbb2e6a835c0801d73b5c1323aa",
+    "version": "0.6.3"
+  },
+  "6bb8333d719844e2": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "6bb8333d719844e2",
+    "sha256": "6bb8333d719844e29f38e123ad829cd80645a5e201c53f61cdf3c0cc6946dc73",
+    "version": "1.1.1"
+  },
+  "6c38973434c742d6": {
+    "dll_name": "SkiaSharp",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "6c38973434c742d6",
+    "sha256": "6c38973434c742d65a0e2b82c6f5471e53ea1d85fb0ca058274ecd4f7d51b839",
+    "version": "1.0.5"
+  },
+  "6c6105da75008aa6": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "6c6105da75008aa6",
+    "sha256": "6c6105da75008aa608ddb62a666b8a2fd558a821ea71a5ee3a6216235e397365",
+    "version": "0.4.2"
+  },
+  "6c780e13e9a8a213": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "6c780e13e9a8a213",
+    "sha256": "6c780e13e9a8a2130133fd0bbcde7915c3165924145d9739807bc445f896270a",
+    "version": "1.1.0"
+  },
+  "6ce10691ded500ab": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "6ce10691ded500ab",
+    "sha256": "6ce10691ded500abb934fdef1756e940b282d6e207b6cf81b16440e12dd709db",
+    "version": "0.3.2.2"
+  },
+  "6d5a2456eb3c1269": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "6d5a2456eb3c1269",
+    "sha256": "6d5a2456eb3c126947d2d50cb035f09e7a14078184df37b923defe51c19c951c",
+    "version": "1.2.1"
+  },
+  "6d7830bd544983e8": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "6d7830bd544983e8",
+    "sha256": "6d7830bd544983e834c250ebe44f7c496cdbfad860f9e58db3dc49cd7380d195",
+    "version": "2.0.1.0"
+  },
+  "6e3dae157065495c": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "6e3dae157065495c",
+    "sha256": "6e3dae157065495c1b1049b539400b7e6c16df2d4ed05fe5b4065059c9bd2020",
+    "version": "1.0.5"
+  },
+  "6ec84dfc9c1bd5b0": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "6ec84dfc9c1bd5b0",
+    "sha256": "6ec84dfc9c1bd5b0a504ed30e6060a626808033366bb35dabe067a44bef4d499",
+    "version": "0.2.2.0"
+  },
+  "6ee904a5c459f8fb": {
+    "dll_name": "MessagePack.Annotations",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "6ee904a5c459f8fb",
+    "sha256": "6ee904a5c459f8fb4e39ac551e4d696746be84c53ccf1a5afec321613ef47058",
+    "version": "1.1.2"
+  },
+  "6ef37eea0b55dff7": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "6ef37eea0b55dff7",
+    "sha256": "6ef37eea0b55dff72e2ff29f7b3c3550c618f53f6b6619e554e4ccd602a96fea",
+    "version": "1.0.0"
+  },
+  "6fd96627fdd51f32": {
+    "dll_name": "HandSpeed",
+    "owner": "nzbasic",
+    "plugin_name": "nzbasic's Hand Speed Viewer",
+    "sha16": "6fd96627fdd51f32",
+    "sha256": "6fd96627fdd51f32f93b6da9423c5a8e91f1afd1de0f5ac7ed276e363e13487f",
+    "version": "1.4.0"
+  },
+  "70b87f2ff307d6fb": {
+    "dll_name": "OTD.Backport.Configurations",
+    "owner": "Gess1t",
+    "plugin_name": "OTD.Backport",
+    "sha16": "70b87f2ff307d6fb",
+    "sha256": "70b87f2ff307d6fb578fd3c37892b2d3d326cadbf4e9658e08611abca4dd0049",
+    "version": "1.0.6"
+  },
+  "71f423e78a65e2fb": {
+    "dll_name": "OpenTabletDriver.Plugin",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "71f423e78a65e2fb",
+    "sha256": "71f423e78a65e2fbc369007d0b9f00aaab2dc3d4c58fd0ce86cd6ba56fb1339d",
+    "version": "2.3.0.0"
+  },
+  "72cf291d4bab0edd": {
+    "dll_name": "Newtonsoft.Json",
+    "owner": "Kuuuube",
+    "plugin_name": "ScriptRunner",
+    "sha16": "72cf291d4bab0edd",
+    "sha256": "72cf291d4bab0edd08a9b07c6173e1e7ad1abb7ab727fd7044bf6305d7515661",
+    "version": "0.5.0"
+  },
+  "732fe95fe9189247": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "732fe95fe9189247",
+    "sha256": "732fe95fe9189247cee614413d27c0cf895224752ef8b55ceb99bc9fa8486942",
+    "version": "1.2.0"
+  },
+  "73432cfca2d954b2": {
+    "dll_name": "tilt_calibrate",
+    "owner": "Vineyo",
+    "plugin_name": "Tilt Calibration",
+    "sha16": "73432cfca2d954b2",
+    "sha256": "73432cfca2d954b25dcd15eb6cace08989b62eb0680c9cc610196cfb8f53e4bf",
+    "version": "1.0.0"
+  },
+  "73859303b607dd41": {
+    "dll_name": "BezierInterpolator",
+    "owner": "AbstractQbit",
+    "plugin_name": "BezierInterpolator",
+    "sha16": "73859303b607dd41",
+    "sha256": "73859303b607dd41168379b53c1ada37a959b0c96b6541a08f61a332e131da83",
+    "version": "0.3.1.0"
+  },
+  "74163d8e9d04dd66": {
+    "dll_name": "Nerdbank.Streams",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "74163d8e9d04dd66",
+    "sha256": "74163d8e9d04dd668d2622b19e26e0fdba882ef1944f83212cd2594957f7bb0c",
+    "version": "1.1.2"
+  },
+  "746e867f0255bb7a": {
+    "dll_name": "Chatter_Generator",
+    "owner": "Kuuuube",
+    "plugin_name": "Chatter Generator",
+    "sha16": "746e867f0255bb7a",
+    "sha256": "746e867f0255bb7a6a92d904be8c6d18c1c41d241b1f451a3e5fdd200df900a9",
+    "version": "0.2.2.0"
+  },
+  "7479f3012a25975a": {
+    "dll_name": "monitor_toggle",
+    "owner": "Kuuuube",
+    "plugin_name": "Monitor Toggle",
+    "sha16": "7479f3012a25975a",
+    "sha256": "7479f3012a25975a5f99e69ce9d38e3f2040fe138481a007d75e0ff93db95b23",
+    "version": "0.0.4.0"
+  },
+  "74bf27d3b4415a64": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "74bf27d3b4415a64",
+    "sha256": "74bf27d3b4415a643531cc8fb0f4953cd08b7c4aff840a5d0dc7c53a3ad0a336",
+    "version": "0.2.2.2"
+  },
+  "760f0ed231fbd9ff": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "760f0ed231fbd9ff",
+    "sha256": "760f0ed231fbd9ffb1157038e2b37f8eb23f1be816a041a0442835714811c118",
+    "version": "1.0.5"
+  },
+  "786955c6bcd8902c": {
+    "dll_name": "VoiD",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "786955c6bcd8902c",
+    "sha256": "786955c6bcd8902c0df217b6e86a1163f7b5938592137bc1efb0999145278ca5",
+    "version": "0.5.0"
+  },
+  "79ee3c41e456a57a": {
+    "dll_name": "WindowsPenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "79ee3c41e456a57a",
+    "sha256": "79ee3c41e456a57a2e78afb29d31004560c655fb5a31be222ffb053649a1c61e",
+    "version": "0.5.2"
+  },
+  "7ba1539fe94a12c0": {
+    "dll_name": "MathNet.Numerics",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "7ba1539fe94a12c0",
+    "sha256": "7ba1539fe94a12c0c0466415e16d0557684cee579afce1301f7c6760feef7696",
+    "version": "0.3.2.2"
+  },
+  "7bc06da4ceae2929": {
+    "dll_name": "DualActionBinds",
+    "owner": "jamesbt365",
+    "plugin_name": "DualActionBinds",
+    "sha16": "7bc06da4ceae2929",
+    "sha256": "7bc06da4ceae2929ad1c3cad9afb67eddd1b4201cc31d9fa550864c812b047f3",
+    "version": "1.1.0"
+  },
+  "7c64e62f965a94bc": {
+    "dll_name": "PenPointer",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "7c64e62f965a94bc",
+    "sha256": "7c64e62f965a94bca13d5cccf0d02d83532cbb162757d31534f5df7c14c8b80c",
+    "version": "0.5.6"
+  },
+  "7c796abcf5ddbc6a": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "7c796abcf5ddbc6a",
+    "sha256": "7c796abcf5ddbc6ad4ececd3476ec691ad22213e4d2deb9bb2e2e274d7f0e29a",
+    "version": "0.4.2"
+  },
+  "7c7c8bef6dc28bc7": {
+    "dll_name": "Flip_Axes",
+    "owner": "Kuuuube",
+    "plugin_name": "Flip Axes",
+    "sha16": "7c7c8bef6dc28bc7",
+    "sha256": "7c7c8bef6dc28bc7813ba607c5fd44ee924a227e9c1a89cf9cf6b79761fdfa4c",
+    "version": "0.0.1.0"
+  },
+  "7d80e73d3ba139c3": {
+    "dll_name": "MoonlightSuite",
+    "owner": "cfm-miku-en",
+    "plugin_name": "moonlight suite",
+    "sha16": "7d80e73d3ba139c3",
+    "sha256": "7d80e73d3ba139c3e32c907387bb6df8b9bbdfdc2d8561bb1905fc322ad60ef3",
+    "version": "1.0.0.0"
+  },
+  "7e9bef5a81b70236": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "7e9bef5a81b70236",
+    "sha256": "7e9bef5a81b70236c36d16b2d7c5d84f23d44db1ceebb20f1c611e0aa358ad6f",
+    "version": "0.3.2.2"
+  },
+  "7eee2c7c29c0b1c0": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "7eee2c7c29c0b1c0",
+    "sha256": "7eee2c7c29c0b1c030805b70b47653f80141a75cbf4e021b1297eb8a7e5501ad",
+    "version": "1.0.2"
+  },
+  "803af6cb8fd890c7": {
+    "dll_name": "MathNet.Filtering.Kalman",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "803af6cb8fd890c7",
+    "sha256": "803af6cb8fd890c77f4b2d7be3aa8501d35ecf6a8776748b3a45a7a3192ee9fd",
+    "version": "1.4.1"
+  },
+  "8110be054b2c1381": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "8110be054b2c1381",
+    "sha256": "8110be054b2c1381f7605fb636f7b899f2570a020fd34657e985071b19503fb1",
+    "version": "1.2.0"
+  },
+  "82035dd1939b79ab": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "82035dd1939b79ab",
+    "sha256": "82035dd1939b79ab4d8615770e862ef03908f12ad23ef6a489b2dc84d252b4ae",
+    "version": "0.2.2.2"
+  },
+  "82568902e70dad4e": {
+    "dll_name": "CircularBuffer",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "82568902e70dad4e",
+    "sha256": "82568902e70dad4e146b044617b9a519cffa2a19481ef2dd7b9f534a6ba117f3",
+    "version": "2.3.0.0"
+  },
+  "82931cb65b6f6f34": {
+    "dll_name": "OTD.UX.Remote.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "82931cb65b6f6f34",
+    "sha256": "82931cb65b6f6f3466a367bf1c247faf793a7226d56afa8b060c04d699b67c1a",
+    "version": "1.0.1"
+  },
+  "82a5f80272109ee7": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "82a5f80272109ee7",
+    "sha256": "82a5f80272109ee715d318618322235923232eb841a5a3f2b98c7c763834de95",
+    "version": "1.2.0"
+  },
+  "830d61f29c07b109": {
+    "dll_name": "RadialFollow",
+    "owner": "AbstractQbit",
+    "plugin_name": "AbstractQbit's Radial Follow Smoothing",
+    "sha16": "830d61f29c07b109",
+    "sha256": "830d61f29c07b109398f1e001df3c7fbd359b1ad2491a6d12ccc243dacf16383",
+    "version": "0.3.0.0"
+  },
+  "83495d7259fe2ff2": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "83495d7259fe2ff2",
+    "sha256": "83495d7259fe2ff2c28e612a45574cb164b3dd27f1bfbfd6947738a7d87cec80",
+    "version": "0.6.4"
+  },
+  "83b41a608e438409": {
+    "dll_name": "MathNet.Numerics",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "83b41a608e438409",
+    "sha256": "83b41a608e438409d6520d01124f52f57409e229791c0e074e315ace7d9f4134",
+    "version": "1.2.2.0"
+  },
+  "83d1de74b6ecf76f": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "83d1de74b6ecf76f",
+    "sha256": "83d1de74b6ecf76f3b195e5acf0c9876a01141bde8102065ca4f7955f5494e0a",
+    "version": "1.0.0"
+  },
+  "85bae9f064fd793d": {
+    "dll_name": "MabletMapping",
+    "owner": "shmkle",
+    "plugin_name": "MabletMapping",
+    "sha16": "85bae9f064fd793d",
+    "sha256": "85bae9f064fd793d5ad63d83b3e660a7653009b226b91f941cc20deb6eb455b9",
+    "version": "1.2.0"
+  },
+  "870771032c327595": {
+    "dll_name": "Spectral.Reconstructor",
+    "owner": "Vestaia",
+    "plugin_name": "Spectral Reconstructor",
+    "sha16": "870771032c327595",
+    "sha256": "870771032c32759582aa5882bd11c2cdf2933bd5cf7c682ab3f0bdcdc7a866ac",
+    "version": "1.1.5.0"
+  },
+  "875f120abafe70b5": {
+    "dll_name": "Microsoft.VisualStudio.Validation",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "875f120abafe70b5",
+    "sha256": "875f120abafe70b5acc767b1d6dd630ccbacf7229b1194e5f7f244a2fe50217a",
+    "version": "1.1.2"
+  },
+  "876bcf42491e5a77": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "876bcf42491e5a77",
+    "sha256": "876bcf42491e5a7773004f06420d50e2abd54a2c7e2845647f1a180e2fd116c5",
+    "version": "0.3.2.2"
+  },
+  "894fcb4243f41bdc": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "894fcb4243f41bdc",
+    "sha256": "894fcb4243f41bdcfaddd2cdd2cc5209e315be24e567f0896940f89303db689b",
+    "version": "1.0.0"
+  },
+  "8982dd2b5c9c8265": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "8982dd2b5c9c8265",
+    "sha256": "8982dd2b5c9c8265af4309b220e66bdf24a3e6a5be14acbd9dd357eb10eac705",
+    "version": "1.2.1"
+  },
+  "8993ec58e10df579": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "8993ec58e10df579",
+    "sha256": "8993ec58e10df5796bf37009302e6a101124e12e87640dad103a1130abc25b64",
+    "version": "1.0.5"
+  },
+  "89c3f87727151499": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "89c3f87727151499",
+    "sha256": "89c3f87727151499b65683f6ea51e8f92bc806aee674c95ff2daca688b1ca3f6",
+    "version": "3.2.0.0"
+  },
+  "8a0b4cecefb9a39a": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "8a0b4cecefb9a39a",
+    "sha256": "8a0b4cecefb9a39af94a388bb9cd336f91d1ba23ef2b10caf3d99a350f3a4464",
+    "version": "1.0.3"
+  },
+  "8a7155d30728f301": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "8a7155d30728f301",
+    "sha256": "8a7155d30728f301039a1cb44d4e426d6a088421ca37b95d5ff406d1dc95c1d9",
+    "version": "1.2.1"
+  },
+  "8b83540466808458": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "8b83540466808458",
+    "sha256": "8b8354046680845856d68b41fcd485343617f10ca2a1d54a5a4a4a073e9d7bf6",
+    "version": "1.0.5"
+  },
+  "8bc7b726ffd95fad": {
+    "dll_name": "Touch-Gestures.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Touch Gestures Installer",
+    "sha16": "8bc7b726ffd95fad",
+    "sha256": "8bc7b726ffd95fad6538528a3d0b039ce67779e2881098b23227dd3ff68f38bb",
+    "version": "1.0.1"
+  },
+  "8c37a38deb0be853": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "8c37a38deb0be853",
+    "sha256": "8c37a38deb0be853df496c5a63eef702663da20ba904efc77ffbb5cbcb8e20a5",
+    "version": "1.0.4"
+  },
+  "8c471d486b41f171": {
+    "dll_name": "MouseUtils",
+    "owner": "SelenainRanger",
+    "plugin_name": "MouseUtils",
+    "sha16": "8c471d486b41f171",
+    "sha256": "8c471d486b41f1710796cd2771d2e4f9009cf789be32d3b07f8ec8910149a634",
+    "version": "1.0.1.0"
+  },
+  "8cf82e2cd7359221": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "8cf82e2cd7359221",
+    "sha256": "8cf82e2cd73592216cf1cc60a87e7bd8d12c6c0db1cfa604ccbe9c21a04d1396",
+    "version": "1.0.1"
+  },
+  "8d596dbd473e988c": {
+    "dll_name": "MabletMapping",
+    "owner": "shmkle",
+    "plugin_name": "MabletMapping",
+    "sha16": "8d596dbd473e988c",
+    "sha256": "8d596dbd473e988c8aa2905a0b51410eab7717003ae02a733ce94f7bcbf808f3",
+    "version": "1.1.0"
+  },
+  "8e772634d6b955d1": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "8e772634d6b955d1",
+    "sha256": "8e772634d6b955d16b143a144bf5720466dbf8f5e65050e5247321bc707bbb63",
+    "version": "1.0.8"
+  },
+  "8f2c837af3f4f61b": {
+    "dll_name": "JetBrains.Annotations",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "8f2c837af3f4f61b",
+    "sha256": "8f2c837af3f4f61b1726a2e67eafcf5bae23debd9e1de425bb5ce1d4837508d6",
+    "version": "0.5.3"
+  },
+  "8fe08cc7ca71fd33": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "8fe08cc7ca71fd33",
+    "sha256": "8fe08cc7ca71fd33e283d8ac835d56bcb4bd71964e02442c3e83bed4f5f593b0",
+    "version": "1.2.1"
+  },
+  "9078818ead4476d3": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "9078818ead4476d3",
+    "sha256": "9078818ead4476d38b9f7c5f161d94a75cc9b70d34cfcb648dc602cd778d4e29",
+    "version": "0.3.1.0"
+  },
+  "90ff6d381576d9f3": {
+    "dll_name": "BezierInterpolator",
+    "owner": "AbstractQbit",
+    "plugin_name": "BezierInterpolator",
+    "sha16": "90ff6d381576d9f3",
+    "sha256": "90ff6d381576d9f3a65b625bbfef25fbe65ec7071f77a9c5b75a54f76e856814",
+    "version": "0.2.1.1"
+  },
+  "91c491e560d90414": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "91c491e560d90414",
+    "sha256": "91c491e560d904142a0849ade1d788c69a4d53b8afabb410f481e3acba14ece9",
+    "version": "3.2.1.0"
+  },
+  "91d5960b954e9e31": {
+    "dll_name": "VoiD",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "91d5960b954e9e31",
+    "sha256": "91d5960b954e9e31a6f5be99f4da36b743efe10d44fc196be32d97f21af7348a",
+    "version": "0.5.2"
+  },
+  "9295bc2ba1e30b22": {
+    "dll_name": "ScuffedInterp",
+    "owner": "asrfggafgsdf",
+    "plugin_name": "jaaakb's ScuffedInter-Extrapolator",
+    "sha16": "9295bc2ba1e30b22",
+    "sha256": "9295bc2ba1e30b2229d024ab8816425e1a0f1dd95a17841ee1d1446fae6f259e",
+    "version": "1.0.0"
+  },
+  "948b6922cf6ac048": {
+    "dll_name": "monitor_toggle",
+    "owner": "Kuuuube",
+    "plugin_name": "Monitor Toggle",
+    "sha16": "948b6922cf6ac048",
+    "sha256": "948b6922cf6ac048b83be38a7c427cbda050e63f5b280aaba93b9a3d55e74b91",
+    "version": "0.1.0.0"
+  },
+  "94c4e6ac9609f746": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "94c4e6ac9609f746",
+    "sha256": "94c4e6ac9609f746c5f2ba0422b17ff807b61441a6ce6aa0441968e06c6a6cfd",
+    "version": "1.2.0"
+  },
+  "94e5b2de4fc32184": {
+    "dll_name": "Proxy API",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Proxy API",
+    "sha16": "94e5b2de4fc32184",
+    "sha256": "94e5b2de4fc321843f057854352703d3fa91e44bd4caa9c4720cc29c86aeab6a",
+    "version": "1.0.0"
+  },
+  "96be437b76b8d065": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "96be437b76b8d065",
+    "sha256": "96be437b76b8d065d65944fdc7cb0c4f885e107650554b1e8a259bd79ccdc5d8",
+    "version": "1.0.5"
+  },
+  "96c38ef1f8da6d23": {
+    "dll_name": "TouchEmu",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "96c38ef1f8da6d23",
+    "sha256": "96c38ef1f8da6d238c66a0b66bd7d3b0d1ca6342818a83650b6c89d7acd1d5c9",
+    "version": "0.3.0"
+  },
+  "9712589454de19db": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "9712589454de19db",
+    "sha256": "9712589454de19db0e5701873a8b55113d6364691f30e8e232c732f8ea616f84",
+    "version": "0.2.2.2"
+  },
+  "97883e247796a945": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "97883e247796a945",
+    "sha256": "97883e247796a945b2b62fe004157d1458a72cfaa46522e69588d26a2a9e49df",
+    "version": "1.0.1"
+  },
+  "978ed4d66fcc737d": {
+    "dll_name": "BezierInterpolator",
+    "owner": "AbstractQbit",
+    "plugin_name": "BezierInterpolator",
+    "sha16": "978ed4d66fcc737d",
+    "sha256": "978ed4d66fcc737dd8856aa9ea6fff17308f19b8c1a912a6e3025dbebf1d4854",
+    "version": "0.2.0.0"
+  },
+  "97da1e414d66f5fc": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "97da1e414d66f5fc",
+    "sha256": "97da1e414d66f5fc6fd8f8c13306d75118217f232d6026d3ac3f6b65cc50b5ab",
+    "version": "1.0.5"
+  },
+  "984d72b5cbb94afe": {
+    "dll_name": "Preset.Binding",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "984d72b5cbb94afe",
+    "sha256": "984d72b5cbb94afe546e0ed6bddcea1e8a64f8ac2a9e719c1559c6980e649455",
+    "version": "1.1.1"
+  },
+  "98536463fe235c02": {
+    "dll_name": "SkiaSharp",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "98536463fe235c02",
+    "sha256": "98536463fe235c020f23f1be4e1934987a7d07441e12e04e357bd7c8a59734ac",
+    "version": "1.0.5"
+  },
+  "9931e4d728962fa9": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "9931e4d728962fa9",
+    "sha256": "9931e4d728962fa9e82ca5a658fc21273c6ad4e00bd71b6312ae67f9013a7fef",
+    "version": "1.0.1"
+  },
+  "998c482642ffb4c8": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "998c482642ffb4c8",
+    "sha256": "998c482642ffb4c89cdf7a5999a3baa4bb58a15201851c734028c56b3208046a",
+    "version": "0.2.2.2"
+  },
+  "99ad664fbbe80cd1": {
+    "dll_name": "Rapid_Trigger",
+    "owner": "Kuuuube",
+    "plugin_name": "Rapid Trigger",
+    "sha16": "99ad664fbbe80cd1",
+    "sha256": "99ad664fbbe80cd1d032cd3b130feeb13b9c1540e574eaa2ac5d9060f0bdfc24",
+    "version": "0.0.1.0"
+  },
+  "99af0b9df9405097": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "99af0b9df9405097",
+    "sha256": "99af0b9df94050970fb06c74617f0ec05d76d7e924efc22ea7e9a4fc9265d909",
+    "version": "1.0.3"
+  },
+  "9a658a0e06e1a39b": {
+    "dll_name": "DevocubFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "DevocubFilters",
+    "sha16": "9a658a0e06e1a39b",
+    "sha256": "9a658a0e06e1a39bbe6c0ba1a1669ec1b13bacf78bb2bc167da0bb26e3aab9e0",
+    "version": "0.1.0.0"
+  },
+  "9a77f98308229f60": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "9a77f98308229f60",
+    "sha256": "9a77f98308229f6067f23d477c9c1aa1d92ec4d98f17d4f9a9d144e675bf27ef",
+    "version": "1.2.1"
+  },
+  "9a9722e00f601da2": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "9a9722e00f601da2",
+    "sha256": "9a9722e00f601da2ebad28fe3d4fcc889e6acfdc3ffe86729c0d1c94a5557227",
+    "version": "0.3.2.0"
+  },
+  "9a9c388581ce557f": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "9a9c388581ce557f",
+    "sha256": "9a9c388581ce557ff963a7ab25aabedee5c1895453fa3068fc00a616861441f9",
+    "version": "1.1.6"
+  },
+  "9ad0f77b6cc9997f": {
+    "dll_name": "VoiD",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "9ad0f77b6cc9997f",
+    "sha256": "9ad0f77b6cc9997fe2650658ea9b8cbe4c46a8be4609248ab9a7c598e74226e1",
+    "version": "0.5.6"
+  },
+  "9b84303faecc4f30": {
+    "dll_name": "DragThreshold",
+    "owner": "rinormaloku",
+    "plugin_name": "DragThreshold",
+    "sha16": "9b84303faecc4f30",
+    "sha256": "9b84303faecc4f30ac1a5ef4bb1793319b2a8b43977b80a98028700d4c8f6930",
+    "version": "1.6.0"
+  },
+  "9b8f4eb713bd5b65": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "9b8f4eb713bd5b65",
+    "sha256": "9b8f4eb713bd5b65afd0be181811f09e9f4d8f044cdd03cd16fc93ac1dc5e08d",
+    "version": "0.2.2.2"
+  },
+  "9ba458f7ace067b6": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "9ba458f7ace067b6",
+    "sha256": "9ba458f7ace067b6c9ada9ce10a8b5977b53b1140700447e36a55c4633634b78",
+    "version": "1.1.0.2"
+  },
+  "9bcdd0b26d717c4b": {
+    "dll_name": "OTD.LEDSandbox.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "9bcdd0b26d717c4b",
+    "sha256": "9bcdd0b26d717c4b0ea6036c84c4dfdbd8f8414fc90777c82e6a8d072617a6fe",
+    "version": "1.0.4"
+  },
+  "9c539e4ac9ac935f": {
+    "dll_name": "PSSA",
+    "owner": "jamesbt365",
+    "plugin_name": "PSSA",
+    "sha16": "9c539e4ac9ac935f",
+    "sha256": "9c539e4ac9ac935f4473197d20da6be343b7d30392c2f69e9d39e6358dc6b1ab",
+    "version": "0.1"
+  },
+  "9d033ce138e907d7": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "9d033ce138e907d7",
+    "sha256": "9d033ce138e907d72dc559959ee93a6fc7ea53f6062b366210606cd08b891384",
+    "version": "0.3.0"
+  },
+  "9d2e9f1d03ed7f44": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "9d2e9f1d03ed7f44",
+    "sha256": "9d2e9f1d03ed7f4419f93ba6c6edf15a62a453505350fdc037c8cac560bcbc07",
+    "version": "0.3.0"
+  },
+  "9f9cb326baae7344": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "9f9cb326baae7344",
+    "sha256": "9f9cb326baae73449b27195f211bdc678d4961495cc3a27ce5b644bd181d4e24",
+    "version": "0.3.0"
+  },
+  "a109459d423ca15f": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "a109459d423ca15f",
+    "sha256": "a109459d423ca15f2c4638a865bfc211957c12fb751e78c9c20d448b9b4934a1",
+    "version": "1.2.0"
+  },
+  "a28c251dfe36d881": {
+    "dll_name": "Newtonsoft.Json",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Pen Pointer",
+    "sha16": "a28c251dfe36d881",
+    "sha256": "a28c251dfe36d881e9e2462e171441b8b0ec156fe3f452602c9149b1b9efe05b",
+    "version": "0.5.3"
+  },
+  "a2ab2e94556733b0": {
+    "dll_name": "CommunityToolkit.Mvvm",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "a2ab2e94556733b0",
+    "sha256": "a2ab2e94556733b0bb8a56c7f79e8ea0a363f984c49a0ae757e329a273a45774",
+    "version": "1.0.5"
+  },
+  "a3a1e1ebb3506f93": {
+    "dll_name": "Proxy API",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Proxy API",
+    "sha16": "a3a1e1ebb3506f93",
+    "sha256": "a3a1e1ebb3506f930570767d80d1a43df8c547aaaf25dd8e4a5fdfb6e95858f0",
+    "version": "1.0.1"
+  },
+  "a43b8a38143a9cdb": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "a43b8a38143a9cdb",
+    "sha256": "a43b8a38143a9cdb2f8c3277de24eb5d6ac2e17f6a6e642120493a9258a48827",
+    "version": "0.3.2.1"
+  },
+  "a4cdc8a422023455": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "a4cdc8a422023455",
+    "sha256": "a4cdc8a422023455870c74542411caa49e589c76a626ff5672875f67c0018677",
+    "version": "1.0.4"
+  },
+  "a58ad6cc9890bb11": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "a58ad6cc9890bb11",
+    "sha256": "a58ad6cc9890bb113a90983a9d63eee388443d8807f874b27c38884758a9f682",
+    "version": "1.4.1"
+  },
+  "a5e889f4b2aa1111": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "a5e889f4b2aa1111",
+    "sha256": "a5e889f4b2aa111167b2187e868dd81a54ff00ae32fcb3cc8d7a57142608c8a5",
+    "version": "1.1.5"
+  },
+  "a758712749a39744": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "a758712749a39744",
+    "sha256": "a758712749a397444d62452ba75381872b5a600ba6b8d57e32917dcb8c395f00",
+    "version": "1.2.0"
+  },
+  "a76e4ae766637ffa": {
+    "dll_name": "WirelessKitAddon.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "a76e4ae766637ffa",
+    "sha256": "a76e4ae766637ffa28e0458784f0168ac755751040db91b767891dc7d9238239",
+    "version": "1.0.1"
+  },
+  "a78a90e219d8d8a3": {
+    "dll_name": "Flip_Axes",
+    "owner": "Kuuuube",
+    "plugin_name": "Flip Axes",
+    "sha16": "a78a90e219d8d8a3",
+    "sha256": "a78a90e219d8d8a3b2e61202b090ecd9409cf74c499a7a8df1a980a368c08830",
+    "version": "0.0.2.0"
+  },
+  "a8811e141a848b70": {
+    "dll_name": "AudioToggle",
+    "owner": "Adryzz",
+    "plugin_name": "AudioToggle",
+    "sha16": "a8811e141a848b70",
+    "sha256": "a8811e141a848b70746730e7babc48b36cbd01d003470f3d02b688d4c2d62a50",
+    "version": "0.5.0"
+  },
+  "a887c320e94422a4": {
+    "dll_name": "Swan.Lite",
+    "owner": "nzbasic",
+    "plugin_name": "nzbasic's Hand Speed Viewer",
+    "sha16": "a887c320e94422a4",
+    "sha256": "a887c320e94422a4ca37515be8c513636fc991a737762e17fa12d0eb81c70526",
+    "version": "1.4.0"
+  },
+  "a8d6ce2aeadbd6b1": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "a8d6ce2aeadbd6b1",
+    "sha256": "a8d6ce2aeadbd6b18b8539544aac1d5a25ba493303b6efb74be6cc68661b56be",
+    "version": "1.1.5"
+  },
+  "a985011ad766d362": {
+    "dll_name": "OTD.UX.Remote.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "a985011ad766d362",
+    "sha256": "a985011ad766d3629cfa2bd090193f5a941884092e18fe42523efcc2b6db994a",
+    "version": "1.0.0"
+  },
+  "aa84047cbdada0b1": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "aa84047cbdada0b1",
+    "sha256": "aa84047cbdada0b189106fd0fae68b413bf64899aeafa68ac0f09bd865f73735",
+    "version": "1.0.3"
+  },
+  "aaa80394395c04ff": {
+    "dll_name": "Tablet_Calibration",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Calibration",
+    "sha16": "aaa80394395c04ff",
+    "sha256": "aaa80394395c04ff687f8ac4576d356521c149f4d518b42297afb2b60631d3e1",
+    "version": "0.0.4.0"
+  },
+  "ac0e0ffa3634d9cf": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "ac0e0ffa3634d9cf",
+    "sha256": "ac0e0ffa3634d9cfd356bcfcbfcb9a56b2d7ee9eca5622d3421847b7d6809204",
+    "version": "1.2.0"
+  },
+  "ac23f376679c437a": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "ac23f376679c437a",
+    "sha256": "ac23f376679c437a14e0f7876b522fc03385621f584cb193ef1fbd9cd746c5cc",
+    "version": "0.2.2.0"
+  },
+  "ad06e16e9e54875b": {
+    "dll_name": "VoiD",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "ad06e16e9e54875b",
+    "sha256": "ad06e16e9e54875bf952c8eaa51ed246bfcb780452d3924060f877a26ed3f2f6",
+    "version": "0.5.1"
+  },
+  "ae518e68a30e815f": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "ae518e68a30e815f",
+    "sha256": "ae518e68a30e815fdb09e9cfafa892f413280d5d6fec0c6444ea254b326c6885",
+    "version": "1.0.4"
+  },
+  "ae5a1022e9254220": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "ae5a1022e9254220",
+    "sha256": "ae5a1022e9254220bdf518f51aa96285356e6229128535a5263747642bd3a240",
+    "version": "0.3.1"
+  },
+  "afb4c43b26053090": {
+    "dll_name": "OTD.Backport.Parsers",
+    "owner": "Gess1t",
+    "plugin_name": "OTD.Backport",
+    "sha16": "afb4c43b26053090",
+    "sha256": "afb4c43b26053090d3dc428168938ec8ebb6ad5936e42f12348e1e9413cf12b7",
+    "version": "1.0.6"
+  },
+  "b0a047864586f946": {
+    "dll_name": "Preset.Binding",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "b0a047864586f946",
+    "sha256": "b0a047864586f94648a8b464fc5c07c442231d9c11161c65d33ca509f6500309",
+    "version": "1.2.0"
+  },
+  "b1490fdf4dace32d": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "b1490fdf4dace32d",
+    "sha256": "b1490fdf4dace32d6d16e9f7a41470bfd0af2aca7514b9db275bcf49fe973ef5",
+    "version": "0.3.2.1"
+  },
+  "b1654ac46580fd86": {
+    "dll_name": "WirelessKitAddon.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "b1654ac46580fd86",
+    "sha256": "b1654ac46580fd8653fc70b24cde3376f0a51f9b3b8a766008b0900f16df8491",
+    "version": "1.0.5"
+  },
+  "b1eb045e85864f58": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "b1eb045e85864f58",
+    "sha256": "b1eb045e85864f58e938d62c2c722816b336a78649da2f3fa29c20b8170c4acc",
+    "version": "1.1.5"
+  },
+  "b50d3510d1644260": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "b50d3510d1644260",
+    "sha256": "b50d3510d1644260af8b6e1e801d4cf7914cdc232fefdc34b28a4dec800b2402",
+    "version": "1.1.3"
+  },
+  "b641fb236fd80679": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "b641fb236fd80679",
+    "sha256": "b641fb236fd80679671056863b0c011a99798cb03974ea9175235eeb5178d1fa",
+    "version": "0.2.2.2"
+  },
+  "b74a18946401add2": {
+    "dll_name": "FrenetSerretFramePredictor",
+    "owner": "make-42",
+    "plugin_name": "OnTake's Frenet-Serret Frame Predictor",
+    "sha16": "b74a18946401add2",
+    "sha256": "b74a18946401add283d78a85703e86772be6ae3db54e1f935a9f8c41bfee9a0b",
+    "version": "1.1.0"
+  },
+  "b9b4e633ea6c728b": {
+    "dll_name": "Newtonsoft.Json",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "b9b4e633ea6c728b",
+    "sha256": "b9b4e633ea6c728bad5f7cbbef7f8b842f7e10181731dbe5ec3cd995a6f60287",
+    "version": "1.1.2"
+  },
+  "bae7ced4bd6e9753": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "bae7ced4bd6e9753",
+    "sha256": "bae7ced4bd6e9753abfff2a4bfd980eaa8618b372a5699cfe12ef947ef5ac999",
+    "version": "1.0.1"
+  },
+  "bc09d55b2804dddd": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "bc09d55b2804dddd",
+    "sha256": "bc09d55b2804dddd3653a805464550a9d20b71c0e029fdac2e435a3c55ebd2db",
+    "version": "1.0.8"
+  },
+  "bc77880c57ed6291": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "bc77880c57ed6291",
+    "sha256": "bc77880c57ed6291cc8686762a91831a268608aebe0a9f1ee8962c524583c5ec",
+    "version": "1.0.2"
+  },
+  "bcf736616b9db4ea": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "bcf736616b9db4ea",
+    "sha256": "bcf736616b9db4eab85621305d13ecbf5f6be7f50d2f3d181b0071a3c74a718b",
+    "version": "1.1.0"
+  },
+  "bd7d843133519026": {
+    "dll_name": "Touch-Gestures.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Touch Gestures Installer",
+    "sha16": "bd7d843133519026",
+    "sha256": "bd7d84313351902626d02c2d42ac78d80d633f2355d395c182bc943ce344049f",
+    "version": "1.0.1"
+  },
+  "bd90d52952db989b": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "bd90d52952db989b",
+    "sha256": "bd90d52952db989bdd6eea11e827c0be4ccc1f486b5c10aa33f38086d261cea5",
+    "version": "1.0.3"
+  },
+  "bd9b6e42e4784e96": {
+    "dll_name": "PSSA",
+    "owner": "jamesbt365",
+    "plugin_name": "PSSA",
+    "sha16": "bd9b6e42e4784e96",
+    "sha256": "bd9b6e42e4784e961c45d8dbec588d8983d7f0ffdd221b685b0d3d1372f898ad",
+    "version": "0.2"
+  },
+  "bd9e7658dd9bf795": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "bd9e7658dd9bf795",
+    "sha256": "bd9e7658dd9bf79567080690f2a3d9c3bdee607c3174386432f93517ddd9b658",
+    "version": "1.0.4"
+  },
+  "c030bda74627ba96": {
+    "dll_name": "BezierInterpolator",
+    "owner": "AbstractQbit",
+    "plugin_name": "BezierInterpolator",
+    "sha16": "c030bda74627ba96",
+    "sha256": "c030bda74627ba96ddc97cbc7ba5d878e01a4296b24ef7d35a796251d9ee19a9",
+    "version": "0.3.0.0"
+  },
+  "c10041fd97bf71cb": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "c10041fd97bf71cb",
+    "sha256": "c10041fd97bf71cb1513a396d304d65730acc1af0ff2d1b32cdaf65f0612960c",
+    "version": "1.1.0"
+  },
+  "c10bfebda3e6ab4c": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "c10bfebda3e6ab4c",
+    "sha256": "c10bfebda3e6ab4c2e7120025c890345fc86cb64bc48d6614df77bbaaad4465d",
+    "version": "1.0.3"
+  },
+  "c2623787b6659941": {
+    "dll_name": "Gess1t's Area Randomizer",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "c2623787b6659941",
+    "sha256": "c2623787b66599410d91fb4a6026c53efe110ef2eaa4e3fb49947ab0f79051d2",
+    "version": "1.1.1"
+  },
+  "c2aa17f6b95b76b8": {
+    "dll_name": "rotation_tools",
+    "owner": "Kuuuube",
+    "plugin_name": "Rotation Tools",
+    "sha16": "c2aa17f6b95b76b8",
+    "sha256": "c2aa17f6b95b76b82b57dc4d9be0e419e09bb7f722c97dbb80d23903feac2896",
+    "version": "0.0.1.0"
+  },
+  "c2d916c412c860da": {
+    "dll_name": "OTD.Backport",
+    "owner": "Gess1t",
+    "plugin_name": "OTD.Backport",
+    "sha16": "c2d916c412c860da",
+    "sha256": "c2d916c412c860da96b88faf7b392c9259f3d541039907ff30fe7935065cd19b",
+    "version": "1.0.3"
+  },
+  "c44c520ee7678b94": {
+    "dll_name": "DevocubFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "DevocubFilters",
+    "sha16": "c44c520ee7678b94",
+    "sha256": "c44c520ee7678b943ae24e55afdbfbd9372c83709b496b6ebc05a3e2966380ad",
+    "version": "0.2.0.0"
+  },
+  "c4a05ecc2be5aa91": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "c4a05ecc2be5aa91",
+    "sha256": "c4a05ecc2be5aa914ee7b5e84bd3eac46149a28bbdf69e4ac34ac93e030c685d",
+    "version": "3.1.0.0"
+  },
+  "c55fdac6441bd200": {
+    "dll_name": "slimy_scylla",
+    "owner": "Kuuuube",
+    "plugin_name": "Slimy Scylla",
+    "sha16": "c55fdac6441bd200",
+    "sha256": "c55fdac6441bd200a0b2635e01599b53d875d59691ca90f0cd1b1b5ebb3c8425",
+    "version": "0.1.8.0"
+  },
+  "c6409ab079e1a92e": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "c6409ab079e1a92e",
+    "sha256": "c6409ab079e1a92ed01a6178a3d8573223e02f82fae063bcfc783a9dc02ca343",
+    "version": "1.0.5"
+  },
+  "c6e90cf935aeaa70": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "c6e90cf935aeaa70",
+    "sha256": "c6e90cf935aeaa70c490f63d1a8823bb43cee2e2b4b0513d1fe9088d85871aa7",
+    "version": "0.3.0"
+  },
+  "c81e24d1ffa4a2bc": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "c81e24d1ffa4a2bc",
+    "sha256": "c81e24d1ffa4a2bc2dda4a17baccccf77cac60bbd373688812a7b9b9f07cac4f",
+    "version": "0.1.1.0"
+  },
+  "c8cef74585699203": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "c8cef74585699203",
+    "sha256": "c8cef745856992033033325c02b300a56314b8d5238a479aa9b31be633d39440",
+    "version": "0.2.0.0"
+  },
+  "c9100156cd8951c7": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "c9100156cd8951c7",
+    "sha256": "c9100156cd8951c712aa6c8d62ac00e0248414e363b32d91ddfc2d9977b17fd2",
+    "version": "1.0.1"
+  },
+  "c95147f4fddb5600": {
+    "dll_name": "VMulti",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "c95147f4fddb5600",
+    "sha256": "c95147f4fddb560055754774434b52de7e7b0b5aa1b499da4cf5f7da53bf6a68",
+    "version": "1.0.8"
+  },
+  "c95a60bbd89d0d36": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "c95a60bbd89d0d36",
+    "sha256": "c95a60bbd89d0d361592ce9a49b90dd50f0faf61e8fbabf39a51764a08c7c3a9",
+    "version": "1.0.0"
+  },
+  "c9a99c62ce873457": {
+    "dll_name": "MoonlightSuite",
+    "owner": "cfm-miku-en",
+    "plugin_name": "moonlight suite",
+    "sha16": "c9a99c62ce873457",
+    "sha256": "c9a99c62ce87345726355e3d74b13f226a4c87a92b49d9ccb0ea2183bcce9078",
+    "version": "2.1.0.0"
+  },
+  "c9ab651f714083bd": {
+    "dll_name": "Chatter_Generator",
+    "owner": "Kuuuube",
+    "plugin_name": "Chatter Generator",
+    "sha16": "c9ab651f714083bd",
+    "sha256": "c9ab651f714083bd67d1db564888e039d3f6674fff32aca67223e77d0bfe473e",
+    "version": "0.2.0.0"
+  },
+  "ca31b5ffc82a1ccd": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "ca31b5ffc82a1ccd",
+    "sha256": "ca31b5ffc82a1ccde69a0f0a8e13e1dd3651eccae6c7c2ac2d318f4e718d920a",
+    "version": "1.1.1"
+  },
+  "cce72598cbf66ea3": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "cce72598cbf66ea3",
+    "sha256": "cce72598cbf66ea3179feea71cc91ace34c3df560674cab79305477d3585e0bc",
+    "version": "1.1.2"
+  },
+  "cd171a734b2790b6": {
+    "dll_name": "ScuffedInterp",
+    "owner": "asrfggafgsdf",
+    "plugin_name": "jaaakb's ScuffedInter-Extrapolator",
+    "sha16": "cd171a734b2790b6",
+    "sha256": "cd171a734b2790b6c593dec971232569e1052f43c7761b734d3f339fccc00347",
+    "version": "1.1.0"
+  },
+  "cd6dfb275350d568": {
+    "dll_name": "Gess1t's Area Randomizer",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "cd6dfb275350d568",
+    "sha256": "cd6dfb275350d5680ee5e551b1fb1dbc9f3d0aafae43a2738095e2c221a2c208",
+    "version": "1.1.0"
+  },
+  "cd95ca7d470ee0bc": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "cd95ca7d470ee0bc",
+    "sha256": "cd95ca7d470ee0bc58fb87e05783b8266df32933800f80f429c10096964ba39e",
+    "version": "1.0.0"
+  },
+  "ce5e1383895716a5": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "ce5e1383895716a5",
+    "sha256": "ce5e1383895716a510168c73b293daed9742b45c096a4954d514fa2056993fd2",
+    "version": "1.3.2.0"
+  },
+  "cef754ce76c9783e": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "cef754ce76c9783e",
+    "sha256": "cef754ce76c9783ed8b002713b8112263d3affe31ecc40f30eb1f0d03b3cfab3",
+    "version": "1.0.1.0"
+  },
+  "cfe1a0dc147b9a76": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "cfe1a0dc147b9a76",
+    "sha256": "cfe1a0dc147b9a76641bd1c546d0a4783a9bc189f8082e821fabddb5fa3d23d7",
+    "version": "0.2.2.0"
+  },
+  "d02796e9d63fae59": {
+    "dll_name": "SpringInterpolator",
+    "owner": "imkunet",
+    "plugin_name": "SpringInterpolator",
+    "sha16": "d02796e9d63fae59",
+    "sha256": "d02796e9d63fae5955a816b43d099b7e7788259dc6d921396a7d8bd1409ad845",
+    "version": "0.0.1"
+  },
+  "d0d5ae3fe016c2ce": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "d0d5ae3fe016c2ce",
+    "sha256": "d0d5ae3fe016c2cea4bffaa8d45097377881a3c1c8099eb43c444bc9e8b2467d",
+    "version": "1.0.0.0"
+  },
+  "d0d802e862cf1064": {
+    "dll_name": "DevocubFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "DevocubFilters",
+    "sha16": "d0d802e862cf1064",
+    "sha256": "d0d802e862cf1064377154ecf30274a1b5c9b33f727bb733dc491f59b6d39aaa",
+    "version": "0.1.1.0"
+  },
+  "d13e91c7936bfc1e": {
+    "dll_name": "DevocubFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "DevocubFilters",
+    "sha16": "d13e91c7936bfc1e",
+    "sha256": "d13e91c7936bfc1e8b0922d6bd806a457e7f836be4affecdb145f2e0da26bc8b",
+    "version": "0.3.1.0"
+  },
+  "d140595c3d842ed5": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "d140595c3d842ed5",
+    "sha256": "d140595c3d842ed5704164f161312ee120da70830cf913c4e3095137d7e4f39a",
+    "version": "0.3.2.1"
+  },
+  "d29f35c420810dc7": {
+    "dll_name": "Hover_Distance_Limiter",
+    "owner": "Kuuuube",
+    "plugin_name": "Hover Distance Limiter",
+    "sha16": "d29f35c420810dc7",
+    "sha256": "d29f35c420810dc7f5678b5d3a4de41ece86c7c91eb323c9630d14a50279bbe2",
+    "version": "0.1.4.0"
+  },
+  "d2a61bca3d5c825b": {
+    "dll_name": "WirelessKitAddon",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "d2a61bca3d5c825b",
+    "sha256": "d2a61bca3d5c825ba622a8f3fcc2cf6b1a62a9832eda129677a3ae70e37ff4c5",
+    "version": "1.0.1"
+  },
+  "d37d150d640dbecb": {
+    "dll_name": "Tablet_Calibration",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Calibration",
+    "sha16": "d37d150d640dbecb",
+    "sha256": "d37d150d640dbecbfeba764a1624fadee8dbc70573840158f85b06544bac18b5",
+    "version": "0.0.3.0"
+  },
+  "d5362f47bc7e8d19": {
+    "dll_name": "HawkuFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "HawkuFilters",
+    "sha16": "d5362f47bc7e8d19",
+    "sha256": "d5362f47bc7e8d193aa7a0dcc4c67dc7e8ce83b24a5bd206ec2d272149692175",
+    "version": "0.3.1.0"
+  },
+  "d563f44dc1696d7f": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "d563f44dc1696d7f",
+    "sha256": "d563f44dc1696d7fff77e3d67ad69163449acd8006f806523fe1b5577cb5fc56",
+    "version": "0.3.2.1"
+  },
+  "d6f2f202f38a281c": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "d6f2f202f38a281c",
+    "sha256": "d6f2f202f38a281c4942315fed5fdc94db0a29eac6c9c4a4aa5b2944f48a4fcc",
+    "version": "0.1.0.0"
+  },
+  "d866ae4079136f57": {
+    "dll_name": "DualActionBinds",
+    "owner": "Kuuuube",
+    "plugin_name": "DualActionBinds",
+    "sha16": "d866ae4079136f57",
+    "sha256": "d866ae4079136f57d305d82e2df9e3a0f337643eb121c6d7654214936c36c299",
+    "version": "1.1.2"
+  },
+  "d86f2d1d1392505a": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "d86f2d1d1392505a",
+    "sha256": "d86f2d1d1392505a1aa8de33c9848f8be5a14806d1afd6bec1feae80ad94cea7",
+    "version": "0.4.1"
+  },
+  "d9002afce5237492": {
+    "dll_name": "WindowsInk",
+    "owner": "Kuuuube",
+    "plugin_name": "Windows Ink",
+    "sha16": "d9002afce5237492",
+    "sha256": "d9002afce5237492e2935c0d01300189b90d60b04658e9c8a3f446563f03db73",
+    "version": "0.5.2"
+  },
+  "d95741d005015964": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "d95741d005015964",
+    "sha256": "d95741d005015964a5670cc91a45102062804aecf46aeec776dd11558731bc8b",
+    "version": "0.10.3"
+  },
+  "d989d2f0e5fd9919": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "d989d2f0e5fd9919",
+    "sha256": "d989d2f0e5fd9919c1caba54e2122c9431cde4b1c7fb2dcde5c645ec5bbb912d",
+    "version": "1.2.2"
+  },
+  "d9ff6460a0106092": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "d9ff6460a0106092",
+    "sha256": "d9ff6460a0106092b162d7f08fa879e4fdd909b416eb62cec8d4b6b9f8a89719",
+    "version": "0.4.1"
+  },
+  "daf8e8d5166022a2": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "daf8e8d5166022a2",
+    "sha256": "daf8e8d5166022a2ef9df8a4b3eaab70964e94b1497273a242c6578eb37b9822",
+    "version": "1.2.0"
+  },
+  "dbe7115c1a4c22c0": {
+    "dll_name": "OpenKneeboard-OTDIPC",
+    "owner": "Fred Emmott",
+    "plugin_name": "OpenKneeboard OTD-IPC",
+    "sha16": "dbe7115c1a4c22c0",
+    "sha256": "dbe7115c1a4c22c0dc127b0c83429e282ba6b837eed235636370bc5fd8e4d20a",
+    "version": "2.0.0.97"
+  },
+  "dc138b53acf2367c": {
+    "dll_name": "HandSpeed",
+    "owner": "nzbasic",
+    "plugin_name": "nzbasic's Hand Speed Viewer",
+    "sha16": "dc138b53acf2367c",
+    "sha256": "dc138b53acf2367c72dc19ede5e4359b33a02999f71c81fea76324d5f4346010",
+    "version": "1.4.1"
+  },
+  "dc219577277842a5": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "dc219577277842a5",
+    "sha256": "dc219577277842a532009bd0c6e9f7abca2b344568423f0677fbc8f8dfde2b4a",
+    "version": "1.5.0"
+  },
+  "dc33310366e0e99a": {
+    "dll_name": "CustomFilter",
+    "owner": "Adryzz",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "dc33310366e0e99a",
+    "sha256": "dc33310366e0e99aa7d3fdbbbc48d0d8b6a47b9d3edfb0e73292922e4c26cffa",
+    "version": "1.0.0"
+  },
+  "dc44fe9a947b174e": {
+    "dll_name": "System.IO.Pipelines",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "dc44fe9a947b174e",
+    "sha256": "dc44fe9a947b174e7c6118fd61a2c73955c1a8e5ba894c6d2297a228f630e0f0",
+    "version": "1.1.2"
+  },
+  "dc525e5f2a7dd8bc": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "dc525e5f2a7dd8bc",
+    "sha256": "dc525e5f2a7dd8bc2eab7712aa48af0bfd0903120aa1175490fa34f9191a671d",
+    "version": "0.7.0"
+  },
+  "dcf8cab3d0b740af": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "dcf8cab3d0b740af",
+    "sha256": "dcf8cab3d0b740af0ade4dbacebb54d4f1b08be38c66f905d51d5b4c54dec8e7",
+    "version": "0.3.1"
+  },
+  "de026a77cd0a613b": {
+    "dll_name": "monitor_toggle",
+    "owner": "Kuuuube",
+    "plugin_name": "Monitor Toggle",
+    "sha16": "de026a77cd0a613b",
+    "sha256": "de026a77cd0a613b9c0a32b960c8b9333d9978e30c3728f8ad739d5e27f9883d",
+    "version": "0.0.3.0"
+  },
+  "deae3c302b399597": {
+    "dll_name": "HawkuFilters",
+    "owner": "OpenTabletDriver",
+    "plugin_name": "HawkuFilters",
+    "sha16": "deae3c302b399597",
+    "sha256": "deae3c302b399597e70125dc1269f537fe0756c99037674b2c1d992f45a6cdfc",
+    "version": "0.3.0.0"
+  },
+  "df679c373944d109": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "df679c373944d109",
+    "sha256": "df679c373944d1095f06b700254202dc6e13f11eee2dcc6054fc3724bb755b89",
+    "version": "1.1.2"
+  },
+  "dfa5bd0c35773932": {
+    "dll_name": "VMulti",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "dfa5bd0c35773932",
+    "sha256": "dfa5bd0c35773932d74d6ec3c531152a8195fcafa266a3ea5b2fb7bd828ef375",
+    "version": "0.5.2"
+  },
+  "e097672d761cfdf6": {
+    "dll_name": "OTD.UX.Remote.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "e097672d761cfdf6",
+    "sha256": "e097672d761cfdf698a7517de73bd2b7779fa80cd7ec35666f2f48f961a54e02",
+    "version": "1.2.0"
+  },
+  "e0ea5ade2235ab88": {
+    "dll_name": "ScrollBinding.Native",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "e0ea5ade2235ab88",
+    "sha256": "e0ea5ade2235ab886f7255bc633c054bfc2340b1d3b43336312b461f5fc8f608",
+    "version": "1.0.1"
+  },
+  "e13efa83175459ef": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "e13efa83175459ef",
+    "sha256": "e13efa83175459ef5981e46bc246282ac4e89d818a7f1b5787a8c37de0bbaa41",
+    "version": "0.3.2.1"
+  },
+  "e1eced703911e116": {
+    "dll_name": "OTD.Backport",
+    "owner": "Gess1t",
+    "plugin_name": "OTD.Backport",
+    "sha16": "e1eced703911e116",
+    "sha256": "e1eced703911e11620bc99e7ca05c7b8de90d64acecbcf7c0f005bd0afafadef",
+    "version": "1.0.2"
+  },
+  "e1ee449cee0559ab": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "e1ee449cee0559ab",
+    "sha256": "e1ee449cee0559abf473e11a70d1bba0d7c5ab04bda5bbfc2c1d90802f64f110",
+    "version": "0.3.0"
+  },
+  "e2f3995100b9c176": {
+    "dll_name": "ScriptRunner",
+    "owner": "X9VoiD",
+    "plugin_name": "ScriptRunner",
+    "sha16": "e2f3995100b9c176",
+    "sha256": "e2f3995100b9c1762953908e2f8ae2b1b4aaa8482b8dad24aa84c101e8896d34",
+    "version": "0.3.1"
+  },
+  "e2fdd146a1f92234": {
+    "dll_name": "OTD.LEDSandbox",
+    "owner": "Gess1t",
+    "plugin_name": "LED Sandbox",
+    "sha16": "e2fdd146a1f92234",
+    "sha256": "e2fdd146a1f922341e323d7b2ad87b87fd9f34f69fe501740b5e82b24ac379c3",
+    "version": "1.0.4"
+  },
+  "e3112f884b7e5c95": {
+    "dll_name": "RelativeModeArea",
+    "owner": "Gess1t",
+    "plugin_name": "Relative Mode Area",
+    "sha16": "e3112f884b7e5c95",
+    "sha256": "e3112f884b7e5c956b5d3eac47078b133d484972c87af0353f29836565a0ca0c",
+    "version": "1.0.3"
+  },
+  "e3f571852bde3575": {
+    "dll_name": "SpringInterpolator",
+    "owner": "imkunet",
+    "plugin_name": "SpringInterpolator",
+    "sha16": "e3f571852bde3575",
+    "sha256": "e3f571852bde3575fa792a937fe8e7b969f93784a7765dad3a4749e8e5ebafa7",
+    "version": "0.2.0"
+  },
+  "e535e356efbc0cae": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "e535e356efbc0cae",
+    "sha256": "e535e356efbc0cae3a72edef39a5ff893279b511a64dc6de737f2b7ed5e6742f",
+    "version": "1.2.1.2"
+  },
+  "e5b9c43417f08c90": {
+    "dll_name": "MouseUtils",
+    "owner": "SelenainRanger",
+    "plugin_name": "MouseUtils",
+    "sha16": "e5b9c43417f08c90",
+    "sha256": "e5b9c43417f08c90cd8927744d02fdf6783671b040c838b6ad6c6f1afdbe8c04",
+    "version": "1.0.0.0"
+  },
+  "e60b948bee63c09b": {
+    "dll_name": "OpenTabletDriver.External.Common",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "e60b948bee63c09b",
+    "sha256": "e60b948bee63c09bf70865e86f349dca803ed7faea3609117c23b7f621db0db8",
+    "version": "1.1.1"
+  },
+  "e66b9ca84de669cb": {
+    "dll_name": "CustomFilter",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "e66b9ca84de669cb",
+    "sha256": "e66b9ca84de669cb2ee1ddbb5da1d67f985f298bbcc12505faa9a8e59c6a5730",
+    "version": "2.3.0.0"
+  },
+  "e6e32b90c57c6fa0": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "e6e32b90c57c6fa0",
+    "sha256": "e6e32b90c57c6fa06ebce481410881f2075fdf33d5e7da0281d4038021987ab0",
+    "version": "1.2.4"
+  },
+  "e82aa404b7434c37": {
+    "dll_name": "PrecisionControl",
+    "owner": "X9VoiD",
+    "plugin_name": "Precision Control",
+    "sha16": "e82aa404b7434c37",
+    "sha256": "e82aa404b7434c3712954c00bce2f92516d05da9ba2259bc3f91b5d5ff64fb13",
+    "version": "0.2.2.1"
+  },
+  "e84423469f225ce9": {
+    "dll_name": "tilt_calibrate",
+    "owner": "Vineyo",
+    "plugin_name": "Tilt Calibration",
+    "sha16": "e84423469f225ce9",
+    "sha256": "e84423469f225ce914360d84688f7de0e8d827f85b8b2fcb8993a0ea9292379a",
+    "version": "2.0.1"
+  },
+  "e8563cbe24e7e3f3": {
+    "dll_name": "RelativeModeArea.Common",
+    "owner": "Gess1t",
+    "plugin_name": "Relative Mode Area",
+    "sha16": "e8563cbe24e7e3f3",
+    "sha256": "e8563cbe24e7e3f39ecaede8f29495f53103bfbef997408b9767fd622d655f98",
+    "version": "1.0.3"
+  },
+  "ea604db1d9340aa2": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "ea604db1d9340aa2",
+    "sha256": "ea604db1d9340aa22986b32624bcc7b6848a04a53dae12e055111dffe7f7d4ee",
+    "version": "0.2.2.0"
+  },
+  "ec4776ea6c9f7b58": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "ec4776ea6c9f7b58",
+    "sha256": "ec4776ea6c9f7b5836e1b80f36e55fe0201e78d9c7f94d6cc3069287606ab2b6",
+    "version": "1.1.5"
+  },
+  "ee823ff102024545": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "ee823ff102024545",
+    "sha256": "ee823ff102024545881df05522fb1d432685889fbdf9d5472cd5d701f81e614b",
+    "version": "0.3.0"
+  },
+  "ef85dd0c72f863fa": {
+    "dll_name": "Wheel-Addon.Installer",
+    "owner": "Gess1t",
+    "plugin_name": "Wheel Addon",
+    "sha16": "ef85dd0c72f863fa",
+    "sha256": "ef85dd0c72f863fa1c623642b4dccc613e02c62f3616ffc4e277dd064dee2b8f",
+    "version": "1.0.2"
+  },
+  "eff4ce75b5a9db6a": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "eff4ce75b5a9db6a",
+    "sha256": "eff4ce75b5a9db6a41ca80e4abbbe316284e186ff475fd252933b063b8bb0091",
+    "version": "1.0.8"
+  },
+  "f0186e6f5faadbe8": {
+    "dll_name": "Circular_Area",
+    "owner": "Kuuuube",
+    "plugin_name": "Circular Area",
+    "sha16": "f0186e6f5faadbe8",
+    "sha256": "f0186e6f5faadbe8002b94084c4d0b3a0d7418c87e21dc6ca1a7ce9e5a792727",
+    "version": "3.1.3.0"
+  },
+  "f02a1bd1bebb54a0": {
+    "dll_name": "OTD.EnhancedOutputMode.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "f02a1bd1bebb54a0",
+    "sha256": "f02a1bd1bebb54a0d159f8307eb6e66bbc7fcb7c6697df7495bcd154e9fe06e2",
+    "version": "1.1.3"
+  },
+  "f02df231bf2b8048": {
+    "dll_name": "Preset.Binding",
+    "owner": "Gess1t",
+    "plugin_name": "Preset Bindings",
+    "sha16": "f02df231bf2b8048",
+    "sha256": "f02df231bf2b8048b63fc3352eb1237d7e882fede56b86a363f894246ef294e2",
+    "version": "1.1.0"
+  },
+  "f0763f0418fb1cbc": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "f0763f0418fb1cbc",
+    "sha256": "f0763f0418fb1cbccfde06b9a6e421c6bb0f81baf83d368bc7356f3d5ed7a4db",
+    "version": "0.3.1"
+  },
+  "f0fa900a41ff2fde": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "f0fa900a41ff2fde",
+    "sha256": "f0fa900a41ff2fde4bb6361cbe1325040abc698fcfd6735c6c4f5feb9edf266c",
+    "version": "0.10.0"
+  },
+  "f16a1b05702bdb94": {
+    "dll_name": "TemporalResampler",
+    "owner": "shmkle",
+    "plugin_name": "Temporal Resampler",
+    "sha16": "f16a1b05702bdb94",
+    "sha256": "f16a1b05702bdb942dae9fce38b6b610404c86da06f27cbec530b8bd865aa9c5",
+    "version": "1.5.1"
+  },
+  "f1e376d975ae705c": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "f1e376d975ae705c",
+    "sha256": "f1e376d975ae705c44e9e82ced9150cd930331a303deabe84e2264acc05d5ca6",
+    "version": "1.0.2"
+  },
+  "f306543efb1eab1a": {
+    "dll_name": "HonkSharp",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "f306543efb1eab1a",
+    "sha256": "f306543efb1eab1a2ffda7702fda8b1e423f09e90c618e6db2524e46609acb98",
+    "version": "2.3.0.0"
+  },
+  "f3a093ca952e152a": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "f3a093ca952e152a",
+    "sha256": "f3a093ca952e152aa27a1ffc32727c23f7a73006b904422a2dbf5a6c6e258aca",
+    "version": "0.9.1"
+  },
+  "f3d13ff06e3c7d0e": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "f3d13ff06e3c7d0e",
+    "sha256": "f3d13ff06e3c7d0e42d317db6ce8a8a0ffbbb35f228f79cbe3dbbbb59d6748b1",
+    "version": "1.1.1.0"
+  },
+  "f496f74f48f3dbb4": {
+    "dll_name": "AudioSwitcher.AudioApi.CoreAudio",
+    "owner": "Adryzz",
+    "plugin_name": "AudioToggle",
+    "sha16": "f496f74f48f3dbb4",
+    "sha256": "f496f74f48f3dbb499474ef0a06894079087871342b3e3bc254c5903e4aebf91",
+    "version": "0.5.1"
+  },
+  "f50d9c1491158a4c": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "f50d9c1491158a4c",
+    "sha256": "f50d9c1491158a4ca6641d325d9121f75f9fa21689043334385eacbcb2838030",
+    "version": "0.3.1"
+  },
+  "f512bf342c4a23c1": {
+    "dll_name": "VoiD",
+    "owner": "Kuuuube",
+    "plugin_name": "VMultiMode",
+    "sha16": "f512bf342c4a23c1",
+    "sha256": "f512bf342c4a23c19f1587c2af09f3de828ba1e9048b0d3a19de48c8527f7c33",
+    "version": "0.5.5"
+  },
+  "f5f8b99839f12020": {
+    "dll_name": "WindowsInk",
+    "owner": "X9VoiD",
+    "plugin_name": "Windows Ink",
+    "sha16": "f5f8b99839f12020",
+    "sha256": "f5f8b99839f120200e03be9debd0602fbb057d1b62706231969b74ca9e2818ac",
+    "version": "0.4.1"
+  },
+  "f672dceb64f57b11": {
+    "dll_name": "ScrollBinding",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "f672dceb64f57b11",
+    "sha256": "f672dceb64f57b11547db43de2a09632c02d15a48bf3e252d92fe9ce48932077",
+    "version": "1.0.2"
+  },
+  "f67c0fb93ab421cd": {
+    "dll_name": "Reconstructor",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "f67c0fb93ab421cd",
+    "sha256": "f67c0fb93ab421cdbdc9d5beb2d9509dfb1ed67d6e48e7ea66d19530883fc582",
+    "version": "0.3.2.1"
+  },
+  "f68020abfe11d596": {
+    "dll_name": "OTD.EnhancedOutputMode",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "f68020abfe11d596",
+    "sha256": "f68020abfe11d59635cb97f98765d5fa3a09548160f1d88a0e51b3b4fddfe03f",
+    "version": "1.2.0"
+  },
+  "f6cdaf4f62bd83a3": {
+    "dll_name": "VoiD",
+    "owner": "Gess1t",
+    "plugin_name": "Enhanced Output Modes",
+    "sha16": "f6cdaf4f62bd83a3",
+    "sha256": "f6cdaf4f62bd83a300e9d4ed1adcaf55922f1d67dedbf7254df855d4b6f4a645",
+    "version": "1.0.8"
+  },
+  "f79ace5f6e9a40cb": {
+    "dll_name": "WirelessKitAddon.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Wireless Kit Addon",
+    "sha16": "f79ace5f6e9a40cb",
+    "sha256": "f79ace5f6e9a40cb584206a044f344945636c94db674e8c277fff743ada939f1",
+    "version": "1.0.2"
+  },
+  "f7acf19dc9a5711a": {
+    "dll_name": "VMultiMode",
+    "owner": "X9VoiD",
+    "plugin_name": "VMultiMode",
+    "sha16": "f7acf19dc9a5711a",
+    "sha256": "f7acf19dc9a5711a49b0d5dc6cfb610f4c1efd3b34b038f155579b3032c21745",
+    "version": "0.4.1"
+  },
+  "f888987d80155593": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "f888987d80155593",
+    "sha256": "f888987d80155593b8baa3a5e91b5ef4e4a5d7edb756d5211fb0e0814e0c6115",
+    "version": "1.0.0"
+  },
+  "f8bd9c4c49b8ad20": {
+    "dll_name": "Tablet_Area_Randomizer",
+    "owner": "Kuuuube",
+    "plugin_name": "Tablet Area Randomizer",
+    "sha16": "f8bd9c4c49b8ad20",
+    "sha256": "f8bd9c4c49b8ad2004cf74555923425c7ef855b3eb72ae1b26f2bd924068f07d",
+    "version": "0.1.1.0"
+  },
+  "f8c8cf22b51b2c6d": {
+    "dll_name": "GenericTensor",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "f8c8cf22b51b2c6d",
+    "sha256": "f8c8cf22b51b2c6d3205c4c3ba7260abf970ed525a50bf447e3a2cb5ea447294",
+    "version": "2.3.0.0"
+  },
+  "faa99d41d490d591": {
+    "dll_name": "VMulti",
+    "owner": "X9VoiD",
+    "plugin_name": "TouchEmu",
+    "sha16": "faa99d41d490d591",
+    "sha256": "faa99d41d490d591547c373c1026fe1bcaaa3dd2e2469021ac7ccc8dd4187c1f",
+    "version": "0.4.1"
+  },
+  "fb5a7616eb8f81fc": {
+    "dll_name": "Gess1t's Area Randomizer",
+    "owner": "Gess1t",
+    "plugin_name": "Gess1t's Area Randomizer",
+    "sha16": "fb5a7616eb8f81fc",
+    "sha256": "fb5a7616eb8f81fc58ac89e3bdfc9af2a74f744abf350bd80a4985df46fe292f",
+    "version": "1.0.0"
+  },
+  "fbd8f9ee914960c1": {
+    "dll_name": "VoiD",
+    "owner": "X9VoiD",
+    "plugin_name": "Reconstructor",
+    "sha16": "fbd8f9ee914960c1",
+    "sha256": "fbd8f9ee914960c145d4a059bb70708542635e06f39c9a2e63f112e4d88124bc",
+    "version": "0.2.2.2"
+  },
+  "fc5c07d52b640305": {
+    "dll_name": "nahkd123.StrokeSnapping",
+    "owner": "nahkd123",
+    "plugin_name": "Stroke Snapping",
+    "sha16": "fc5c07d52b640305",
+    "sha256": "fc5c07d52b640305adbd814cd276fbc38028de9694aa9787fe60f318185c32f2",
+    "version": "1.1.0.0"
+  },
+  "fc9e6d447e4e9e77": {
+    "dll_name": "OTD.UX.Remote",
+    "owner": "Gess1t",
+    "plugin_name": "UX Remote",
+    "sha16": "fc9e6d447e4e9e77",
+    "sha256": "fc9e6d447e4e9e7710e98e6c40835bd14d070921983e0cfea458de48ca7f5b6a",
+    "version": "1.0.2"
+  },
+  "fcc64c2794ecc971": {
+    "dll_name": "Kuuube's_CHATTER_EXTERMINATOR",
+    "owner": "Kuuuube",
+    "plugin_name": "Kuuube's CHATTER EXTERMINATOR",
+    "sha16": "fcc64c2794ecc971",
+    "sha256": "fcc64c2794ecc9717fae18530318f917a0ffef736e0253618593a28c5c18a20d",
+    "version": "0.3.0.0"
+  },
+  "fd2a902644673668": {
+    "dll_name": "AngouriMath",
+    "owner": "Kuuuube",
+    "plugin_name": "Adryzz's Custom Filter",
+    "sha16": "fd2a902644673668",
+    "sha256": "fd2a902644673668dcccbd5419173113ef1bd0f6e1d1348048b9fb28738f13e5",
+    "version": "2.3.0.0"
+  },
+  "fd34a33e7f1bc550": {
+    "dll_name": "MeL",
+    "owner": "X9VoiD",
+    "plugin_name": "MeL",
+    "sha16": "fd34a33e7f1bc550",
+    "sha256": "fd34a33e7f1bc550e0e29cecb0ccb83adcd45bbf4f34933352f108531e97a15d",
+    "version": "0.3.2.2"
+  },
+  "fef80d1896c52197": {
+    "dll_name": "ScrollBinding.Lib",
+    "owner": "Gess1t",
+    "plugin_name": "Scroll Bindings",
+    "sha16": "fef80d1896c52197",
+    "sha256": "fef80d1896c521970e26c730eb0dee8d41019bc7a4a507a07dec4c399ff7be99",
+    "version": "1.0.1"
+  },
+  "ff730b9cfc6d37d9": {
+    "dll_name": "Saturn",
+    "owner": "shreddism",
+    "plugin_name": "The Saturn Collection",
+    "sha16": "ff730b9cfc6d37d9",
+    "sha256": "ff730b9cfc6d37d9b3e17d97215ab5f9d96138bdebfcf6fac657d52e2a29597a",
+    "version": "1.2.2.0"
+  }
+}
