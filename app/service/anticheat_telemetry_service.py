@@ -41,9 +41,13 @@ _CRITICAL_INTEGRITY = {
     "speedhack_dll",
     "cheat_module",
     "harmony",
+    "monomod",
+    "minhook",
     "melonloader",
     "bepinex",
+    "doorstop_proxy",
     "hook_framework",
+    "kernel_mouse_inject",
 }
 
 _WARNING_INTEGRITY = {
@@ -51,22 +55,76 @@ _WARNING_INTEGRITY = {
     "debugger_attached",
 }
 
-_SUSPICIOUS_OTD_KEYWORDS = (
+# Verified SHA-256 16-char prefixes of prohibited OTD cheat / StopAssist binaries -> automatic RED ("banned")
+_BANNED_OTD_HASHES: dict[str, dict[str, str]] = {
+    "ee909d2dc46c59f1": {
+        "dll_name": "RawStopAssistV09",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.9.0 - Restart Hold)",
+    },
+    "5891ed02bd0c77b0": {
+        "dll_name": "RawStopAssistV08",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.8.0 - Micro Restart)",
+    },
+    "8799482801314c7b": {
+        "dll_name": "RawStopAssistV07",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.7.0 - Stop-Only Assistance)",
+    },
+    "169988fcea9290b7": {
+        "dll_name": "RawStopAssistV06",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.6.0 - Hold & Recovery Control)",
+    },
+    "9bb20796d7812063": {
+        "dll_name": "RawStopAssistV05",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.5.0 - Strength & Flow Aim)",
+    },
+    "7934d01fc47c89f4": {
+        "dll_name": "RawStopAssistV04",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.4.0 - Restart Timing Overhaul)",
+    },
+    "addec6c669965422": {
+        "dll_name": "RawStopAssist",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.3.2 - Shorter Recovery)",
+    },
+    "25d60002759a8bef": {
+        "dll_name": "RawStopAssist",
+        "note": "AUTO-BANNED (RED): Prohibited OTD Stop-Assist (denwii RAW Stop Assist v0.3.1 - Initial Release)",
+    },
+}
+
+_BANNED_OTD_KEYWORDS = (
+    "rawstopassist",
+    "stopassist",
+    "stop_assist",
+    "stop-assist",
+    "aimassistplugin",
     "aimassist",
     "aim_assist",
     "aim-assist",
-    "magnet",
-    "targetsnap",
-    "snapfilter",
-    "autoaim",
     "aimbot",
-    "relax",
+    "autoaim",
+    "targetsnap",
+    "targetpull",
+    "circlemagnet",
+    "notesnap",
+    "relaxplugin",
+    "autorelax",
+    "triggerbot",
     "timewarp",
+    "otdhardwaremouse",
+    "osussist",
+    "freedomcheat",
+    "maplecheat",
+    "aikacheat",
+)
+
+_SUSPICIOUS_OTD_KEYWORDS = (
+    "magnet",
+    "snapfilter",
+    "relax",
     "autoplay",
     "autobot",
     "maple",
     "aika",
-    "triggerbot",
     "cheat",
 )
 
@@ -117,9 +175,26 @@ def format_official_otd_note(info: dict[str, Any]) -> str:
     return f"Official OTD Plugin Manager: {pname} v{ver} (by {owner})"
 
 
+def get_banned_otd_info(sha_prefix: str | None) -> dict[str, str] | None:
+    """Look up a known prohibited OTD plugin DLL strictly by its 16-char SHA-256 hex prefix."""
+    if not sha_prefix:
+        return None
+    cleaned = str(sha_prefix).strip().lower()
+    if cleaned.startswith("sha:"):
+        cleaned = cleaned[4:]
+    if len(cleaned) < 16 or any(c not in "0123456789abcdef" for c in cleaned[:16]):
+        return None
+    return _BANNED_OTD_HASHES.get(cleaned[:16])
+
+
+def _is_banned_otd_name(name: str) -> bool:
+    low = (name or "").strip().lower()
+    return any(kw in low for kw in _BANNED_OTD_KEYWORDS)
+
+
 def _is_suspicious_otd_name(name: str) -> bool:
     low = (name or "").strip().lower()
-    return any(kw in low for kw in _SUSPICIOUS_OTD_KEYWORDS)
+    return _is_banned_otd_name(low) or any(kw in low for kw in _SUSPICIOUS_OTD_KEYWORDS)
 
 
 def parse_env_header(env_str: str | None) -> dict[str, Any]:
@@ -246,6 +321,7 @@ def compute_risk(
     for plug in profile.otd_plugins or []:
         key = str(plug.get("key") or "")
         name = str(plug.get("name") or "")
+        raw_h = str(plug.get("hash") or (key[4:] if key.startswith("sha:") else ""))
         if key.startswith("sha:"):
             st = catalog_statuses.get(key)
             if st is None:
@@ -254,13 +330,16 @@ def compute_risk(
                     st = name_st
         else:
             st = catalog_statuses.get(key) or catalog_statuses.get(f"name:{name.lower()}")
-        if st == "banned":
+        if st == "banned" or (st != "approved" and (get_banned_otd_info(raw_h) is not None or _is_banned_otd_name(name))):
             bump("critical", "otd_banned")
-        elif st == "suspicious" or _is_suspicious_otd_name(name):
+        elif st == "suspicious" or (st != "approved" and _is_suspicious_otd_name(name)):
             bump("suspicious", "otd_suspicious")
 
     for flt in profile.otd_filters or []:
-        if _is_suspicious_otd_name(str(flt)):
+        f_str = str(flt)
+        if _is_banned_otd_name(f_str):
+            bump("critical", "otd_banned")
+        elif _is_suspicious_otd_name(f_str):
             bump("suspicious", "otd_suspicious")
 
     for fd in profile.otd_filter_details or []:
@@ -269,20 +348,27 @@ def compute_risk(
         src = str(fd.get("source") or "")
         phash = str(fd.get("plugin_hash") or "")
         pdll = str(fd.get("plugin_dll") or "")
-        if _is_suspicious_otd_name(fname) or _is_suspicious_otd_name(fpath):
-            bump("suspicious", "otd_suspicious")
+        st_fd = None
         if phash:
-            st = catalog_statuses.get(f"sha:{phash.lower()}")
-            if st == "banned":
-                bump("critical", "otd_banned")
-            elif st == "suspicious":
-                bump("suspicious", "otd_suspicious")
+            st_fd = catalog_statuses.get(f"sha:{phash.lower()}")
         elif pdll:
-            st = catalog_statuses.get(f"name:{pdll.lower()}")
-            if st == "banned":
-                bump("critical", "otd_banned")
-            elif st == "suspicious":
-                bump("suspicious", "otd_suspicious")
+            st_fd = catalog_statuses.get(f"name:{pdll.lower()}")
+
+        if (
+            st_fd == "banned"
+            or (
+                st_fd != "approved"
+                and (
+                    get_banned_otd_info(phash) is not None
+                    or _is_banned_otd_name(fname)
+                    or _is_banned_otd_name(fpath)
+                    or _is_banned_otd_name(pdll)
+                )
+            )
+        ):
+            bump("critical", "otd_banned")
+        elif st_fd == "suspicious" or (st_fd != "approved" and (_is_suspicious_otd_name(fname) or _is_suspicious_otd_name(fpath))):
+            bump("suspicious", "otd_suspicious")
         if src == "unknown_source":
             bump("suspicious", "otd_unknown_source")
         if fd.get("live_unsaved") and src != "builtin":
@@ -337,12 +423,25 @@ async def ensure_otd_catalog_entries(
     mutated = False
     status_map: dict[str, str] = {}
     for r in existing_rows:
-        off = get_official_otd_info(r.sha256_prefix or (r.plugin_key[4:] if r.plugin_key.startswith("sha:") else None))
-        if off and r.status == "unknown" and r.updated_by is None:
-            r.status = "approved"
-            r.notes = format_official_otd_note(off)
-            r.updated_at = now
-            mutated = True
+        raw_r_hash = r.sha256_prefix or (r.plugin_key[4:] if r.plugin_key.startswith("sha:") else None)
+        off = get_official_otd_info(raw_r_hash)
+        ban_info = get_banned_otd_info(raw_r_hash)
+        if r.updated_by is None:
+            if off and r.status == "unknown":
+                r.status = "approved"
+                r.notes = format_official_otd_note(off)
+                r.updated_at = now
+                mutated = True
+            elif (ban_info is not None or (off is None and _is_banned_otd_name(r.display_name))) and r.status in {"unknown", "suspicious"}:
+                r.status = "banned"
+                if ban_info and not r.notes:
+                    r.notes = ban_info["note"]
+                elif ban_info:
+                    r.notes = ban_info["note"]
+                elif not r.notes:
+                    r.notes = f"AUTO-BANNED (RED): Prohibited cheat/StopAssist identifier in '{r.display_name}'"
+                r.updated_at = now
+                mutated = True
         status_map[r.plugin_key] = r.status
 
     for plug in plugins:
@@ -352,9 +451,16 @@ async def ensure_otd_catalog_entries(
             continue
         raw_hash = plug.get("hash") or (key[4:] if key.startswith("sha:") else None)
         off = get_official_otd_info(raw_hash)
+        ban_info = get_banned_otd_info(raw_hash)
         if off is not None:
             initial_status = "approved"
             initial_notes = format_official_otd_note(off)
+        elif ban_info is not None:
+            initial_status = "banned"
+            initial_notes = ban_info["note"]
+        elif _is_banned_otd_name(name):
+            initial_status = "banned"
+            initial_notes = f"AUTO-BANNED (RED): Prohibited cheat/StopAssist identifier in '{name}'"
         elif _is_suspicious_otd_name(name):
             initial_status = "suspicious"
             initial_notes = None
@@ -947,7 +1053,7 @@ async def sync_official_otd_repository(db: "AsyncSession", fetch_remote: bool = 
                                     "zsha": zsha,
                                 })
 
-                for m in manifests[:40]:
+                for m in manifests[:250]:
                     try:
                         zresp = await client.get(m["dl"], headers={"User-Agent": "Torii-OTD-Verifier/1.0"})
                         if zresp.status_code != 200 or len(zresp.content) > 25 * 1024 * 1024:
@@ -987,13 +1093,16 @@ async def sync_official_otd_repository(db: "AsyncSession", fetch_remote: bool = 
             logger.warning(f"Remote OTD Plugin-Repository fetch warning: {exc}")
 
     rows = (await db.exec(select(OtdPluginCatalog))).all()
+    existing_keys = {r.plugin_key for r in rows}
     now = utcnow()
     auto_approved = 0
+    auto_banned = 0
     unlisted_count = 0
 
     for r in rows:
         raw_h = r.sha256_prefix or (r.plugin_key[4:] if r.plugin_key.startswith("sha:") else None)
         off = get_official_otd_info(raw_h)
+        ban_info = get_banned_otd_info(raw_h)
         if off is not None:
             note_str = format_official_otd_note(off)
             if r.updated_by is None and r.status == "unknown":
@@ -1004,9 +1113,32 @@ async def sync_official_otd_repository(db: "AsyncSession", fetch_remote: bool = 
             elif r.status == "approved" and not r.notes:
                 r.notes = note_str
                 r.updated_at = now
+        elif (ban_info is not None or _is_banned_otd_name(r.display_name)) and r.updated_by is None and r.status in {"unknown", "suspicious"}:
+            r.status = "banned"
+            r.notes = ban_info["note"] if ban_info else f"AUTO-BANNED (RED): Prohibited cheat/StopAssist identifier in '{r.display_name}'"
+            r.updated_at = now
+            auto_banned += 1
         else:
             if r.status == "unknown":
                 unlisted_count += 1
+
+    # Seed all known banned OTD SHA-256 hashes directly into catalog as RED ("banned")
+    for sha16_ban, bmeta in _BANNED_OTD_HASHES.items():
+        bkey = f"sha:{sha16_ban}"
+        if bkey not in existing_keys:
+            db.add(
+                OtdPluginCatalog(
+                    plugin_key=bkey,
+                    display_name=bmeta["dll_name"],
+                    sha256_prefix=sha16_ban,
+                    status="banned",
+                    notes=bmeta["note"],
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            existing_keys.add(bkey)
+            auto_banned += 1
 
     await db.commit()
     profiles_recomputed = await recompute_all_profile_risks(db)
@@ -1014,6 +1146,7 @@ async def sync_official_otd_repository(db: "AsyncSession", fetch_remote: bool = 
         "official_hashes_total": len(hashes),
         "new_hashes_added": new_hashes_added,
         "catalog_auto_approved": auto_approved,
+        "catalog_auto_banned": auto_banned,
         "catalog_unlisted": unlisted_count,
         "profiles_recomputed": profiles_recomputed,
     }
@@ -1136,11 +1269,15 @@ async def ingest_otd_plugin_sample(
         row.binary_zlib_b64 = compressed_b64
         row.updated_at = now
 
-    # Ensure catalog row exists and auto-flag high-threat imports if unreviewed
+    # Ensure catalog row exists and auto-ban (RED) or auto-flag (YELLOW) high-threat binaries if unreviewed
     cat_key = f"sha:{sha16}"
     cat = (await db.exec(select(OtdPluginCatalog).where(OtdPluginCatalog.plugin_key == cat_key))).first()
     disp_base = os.path.splitext(report["file_name"])[0] or report["assembly_name"] or sha16
-    escalate_catalog = report["threat_level"] in {"critical", "suspicious"}
+    known_ban = get_banned_otd_info(sha16)
+    should_auto_ban = bool(report.get("auto_ban")) or known_ban is not None or _is_banned_otd_name(disp_base)
+    escalate_suspicious = (not should_auto_ban) and (report["threat_level"] in {"critical", "suspicious"})
+    target_auto_status = "banned" if should_auto_ban else ("suspicious" if escalate_suspicious else "unknown")
+    ban_note = known_ban["note"] if known_ban else report["summary"]
     catalog_mutated = False
 
     if cat is None:
@@ -1148,22 +1285,28 @@ async def ingest_otd_plugin_sample(
             plugin_key=cat_key,
             display_name=disp_base[:160],
             sha256_prefix=sha16,
-            status="suspicious" if escalate_catalog else "unknown",
-            notes=report["summary"],
+            status=target_auto_status,
+            notes=ban_note,
             created_at=now,
             updated_at=now,
         )
         db.add(cat)
-        catalog_mutated = escalate_catalog
+        catalog_mutated = target_auto_status in {"banned", "suspicious"}
     else:
         if not cat.notes:
-            cat.notes = report["summary"]
+            cat.notes = ban_note
             cat.updated_at = now
-        if escalate_catalog and cat.status == "unknown" and cat.updated_by is None:
-            cat.status = "suspicious"
-            cat.notes = report["summary"]
-            cat.updated_at = now
-            catalog_mutated = True
+        if cat.updated_by is None:
+            if should_auto_ban and cat.status != "banned":
+                cat.status = "banned"
+                cat.notes = ban_note
+                cat.updated_at = now
+                catalog_mutated = True
+            elif escalate_suspicious and cat.status == "unknown":
+                cat.status = "suspicious"
+                cat.notes = report["summary"]
+                cat.updated_at = now
+                catalog_mutated = True
 
     result_dto = {
         "ok": True,
@@ -1176,14 +1319,16 @@ async def ingest_otd_plugin_sample(
         "is_managed_dotnet": report["is_managed_dotnet"],
         "assembly_name": report["assembly_name"],
         "assembly_version": report["assembly_version"],
-        "threat_level": report["threat_level"],
+        "threat_level": "critical" if should_auto_ban else report["threat_level"],
+        "auto_ban": should_auto_ban,
+        "auto_ban_reasons": report.get("auto_ban_reasons", []),
         "pipeline_positions": report["pipeline_positions"],
         "plugin_classes": report["plugin_classes"],
         "capability_flags": report["capability_flags"],
         "suspicious_imports": report["suspicious_imports"],
         "referenced_types": report["referenced_types"],
         "user_strings": report["user_strings"],
-        "summary": report["summary"],
+        "summary": ban_note if should_auto_ban else report["summary"],
         "decompiled_csharp": report["decompiled_csharp"],
     }
 

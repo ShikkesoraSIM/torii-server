@@ -894,14 +894,30 @@ def _serialize_profile(
         else:
             cat = catalog_map.get(key) or catalog_map.get(f"name:{name.lower()}")
 
+        ban_info = _ac_telemetry.get_banned_otd_info(raw_hash)
+        is_ban_name = _ac_telemetry._is_banned_otd_name(name)
         if cat:
             eff_status = cat["status"]
-            if eff_status == "unknown" and cat.get("updated_by") is None and off is not None:
-                eff_status = "approved"
-            eff_notes = cat["notes"] or (_ac_telemetry.format_official_otd_note(off) if off else None)
+            if cat.get("updated_by") is None:
+                if eff_status == "unknown" and off is not None:
+                    eff_status = "approved"
+                elif eff_status in {"unknown", "suspicious"} and off is None and (ban_info is not None or is_ban_name):
+                    eff_status = "banned"
+            eff_notes = (
+                cat["notes"]
+                or (ban_info["note"] if ban_info else None)
+                or (_ac_telemetry.format_official_otd_note(off) if off else None)
+            )
         else:
-            eff_status = "approved" if off is not None else "unknown"
-            eff_notes = _ac_telemetry.format_official_otd_note(off) if off else None
+            if off is not None:
+                eff_status = "approved"
+                eff_notes = _ac_telemetry.format_official_otd_note(off)
+            elif ban_info is not None or is_ban_name:
+                eff_status = "banned"
+                eff_notes = ban_info["note"] if ban_info else f"AUTO-BANNED (RED): Prohibited cheat/StopAssist identifier in '{name}'"
+            else:
+                eff_status = "unknown"
+                eff_notes = None
 
         hash_spoof = bool(off is None and raw_hash and _ac_telemetry.is_official_otd_plugin_name(name))
         item = {
@@ -926,18 +942,30 @@ def _serialize_profile(
         src = str(fd_copy.get("source") or "")
         phash = str(fd_copy.get("plugin_hash") or "").strip().lower()
         off_f = _ac_telemetry.get_official_otd_info(phash) if phash else None
+        ban_f = _ac_telemetry.get_banned_otd_info(phash) if phash else None
+        is_ban_fname = (
+            _ac_telemetry._is_banned_otd_name(str(fd_copy.get("name") or ""))
+            or _ac_telemetry._is_banned_otd_name(str(fd_copy.get("full_path") or ""))
+            or _ac_telemetry._is_banned_otd_name(str(fd_copy.get("plugin_dll") or ""))
+        )
         cat_f = catalog_map.get(f"sha:{phash}") if phash else None
         if src == "builtin":
             f_status = "approved"
             f_official = True
         elif cat_f:
             f_status = cat_f["status"]
-            if f_status == "unknown" and cat_f.get("updated_by") is None and off_f is not None:
-                f_status = "approved"
+            if cat_f.get("updated_by") is None:
+                if f_status == "unknown" and off_f is not None:
+                    f_status = "approved"
+                elif f_status in {"unknown", "suspicious"} and off_f is None and (ban_f is not None or is_ban_fname):
+                    f_status = "banned"
             f_official = bool(off_f is not None)
         elif off_f is not None:
             f_status = "approved"
             f_official = True
+        elif ban_f is not None or is_ban_fname:
+            f_status = "banned"
+            f_official = False
         else:
             f_status = "unknown"
             f_official = False
@@ -1436,10 +1464,14 @@ async def admin_anticheat_otd_catalog(
         raw_h = r.sha256_prefix or (r.plugin_key[4:] if r.plugin_key.startswith("sha:") else None)
         sha16 = str(raw_h).strip().lower()[:16] if raw_h else ""
         off = _ac_telemetry.get_official_otd_info(raw_h)
+        ban_c = _ac_telemetry.get_banned_otd_info(raw_h)
         samp = sample_map.get(sha16) if sha16 else None
         eff_status = r.status
-        if eff_status == "unknown" and r.updated_by is None and off is not None:
-            eff_status = "approved"
+        if r.updated_by is None:
+            if eff_status == "unknown" and off is not None:
+                eff_status = "approved"
+            elif eff_status in {"unknown", "suspicious"} and off is None and (ban_c is not None or _ac_telemetry._is_banned_otd_name(r.display_name)):
+                eff_status = "banned"
         items_out.append({
             "id": r.id,
             "plugin_key": r.plugin_key,

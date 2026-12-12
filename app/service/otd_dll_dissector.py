@@ -106,6 +106,43 @@ _THREAT_RULES: list[tuple[str, str, tuple[str, ...]]] = [
         ),
     ),
     (
+        "hooking_engine",
+        "critical",
+        (
+            "harmonylib",
+            "0harmony",
+            "monomod",
+            "minhook",
+            "detours",
+            "easyhook",
+            "corehook",
+            "melonloader",
+            "bepinex",
+        ),
+    ),
+    (
+        "kernel_input_driver",
+        "critical",
+        (
+            "rzctl",
+            "ghub_mouse",
+            "ibinputsimulator",
+            "interception",
+            "dd64.dll",
+            "dd32.dll",
+            "ddxoft",
+            "kmnet",
+        ),
+    ),
+    (
+        "hardware_serial_spoofer",
+        "critical",
+        (
+            "system.io.ports",
+            "serialport",
+        ),
+    ),
+    (
         "process_hook",
         "suspicious",
         (
@@ -114,8 +151,6 @@ _THREAT_RULES: list[tuple[str, str, tuple[str, ...]]] = [
             "getkeystate",
             "findwindow",
             "getforegroundwindow",
-            "harmonylib",
-            "monomod",
         ),
     ),
     (
@@ -124,6 +159,7 @@ _THREAT_RULES: list[tuple[str, str, tuple[str, ...]]] = [
         (
             "system.net.sockets",
             "system.net.http",
+            "system.net.websockets",
             "httpclient",
             "udpclient",
             "tcpclient",
@@ -154,6 +190,42 @@ _THREAT_RULES: list[tuple[str, str, tuple[str, ...]]] = [
         ),
     ),
 ]
+
+# Prohibited cheat & stop-assist plugin identifiers -> automatic RED ("banned") classification
+_AUTO_BAN_IDENTIFIERS: tuple[str, ...] = (
+    "rawstopassist",
+    "stopassist",
+    "stop_assist",
+    "stop-assist",
+    "aimassistplugin",
+    "aimassist",
+    "aim_assist",
+    "aim-assist",
+    "aimbot",
+    "autoaim",
+    "targetsnap",
+    "targetpull",
+    "circlemagnet",
+    "notesnap",
+    "relaxplugin",
+    "autorelax",
+    "triggerbot",
+    "timewarp",
+    "otdhardwaremouse",
+    "osussist",
+    "freedomcheat",
+    "maplecheat",
+    "aikacheat",
+)
+
+# High-value official OTD filter filenames targeted by filename-spoofing cheats (e.g. AimAssistPlugin -> Reconstructor.dll)
+_EXPECTED_OFFICIAL_ASSEMBLIES: dict[str, set[str]] = {
+    "reconstructor": {"reconstructor"},
+    "radialfollow": {"radialfollow"},
+    "devocubfilters": {"devocubfilters", "tabletdriverfilters"},
+    "hawkufilters": {"hawkufilters", "tabletdriverfilters"},
+    "temporalresampler": {"temporalresampler"},
+}
 
 
 def _rva_to_offset(rva: int, sections: list[tuple[str, int, int, int, int]]) -> int | None:
@@ -900,6 +972,103 @@ async def dissect_otd_dll(dll_bytes: bytes, file_name: str = "plugin.dll") -> di
     if any(k in ident_corpus for k in ("antichatter", "chatter", "radialfollow", "smoothing", "lowpass", "butterworth", "ema")):
         capability_flags.append("smoothing_antichatter")
 
+    # Automatic RED ("banned") cheat & prohibited stop-assist rules
+    auto_ban = False
+    auto_ban_reasons: list[str] = []
+
+    def mark_auto_ban(flag_tag: str, reason: str) -> None:
+        nonlocal auto_ban
+        auto_ban = True
+        bump_threat("critical")
+        if flag_tag and flag_tag not in capability_flags:
+            capability_flags.append(flag_tag)
+        if reason not in auto_ban_reasons:
+            auto_ban_reasons.append(reason)
+
+    # 1. Internal assembly / TypeDef / [PluginName] / filename match against prohibited cheat & StopAssist names
+    strict_identity_corpus = " ".join(
+        [
+            os.path.basename(file_name),
+            str(meta.get("assembly_name") or ""),
+        ]
+        + [td["full_name"] for td in (meta.get("type_defs") or [])]
+        + plugin_names_found
+    ).lower()
+
+    matched_ban_kw = next((kw for kw in _AUTO_BAN_IDENTIFIERS if kw in strict_identity_corpus), None)
+    if matched_ban_kw:
+        mark_auto_ban("prohibited_cheat_plugin", f"prohibited identifier '{matched_ban_kw}'")
+
+    # 2. Behavioral RawStopAssist engine detection (catches renamed/recompiled StopAssist clones)
+    if meta["is_managed_dotnet"] and (
+        ("beginhold" in ident_corpus and "applyhold" in ident_corpus and "stillconfirmms" in ident_corpus)
+        or ("growdelay" in ident_corpus and "beginrecovery" in ident_corpus and "stillconfirmms" in ident_corpus)
+    ):
+        mark_auto_ban("stop_assist_engine", "RawStopAssist hold/release cursor-freeze engine")
+
+    # 3. External memory-reader telemetry bridge (:24050 / gosumemory / tosu / OsuMemoryDataProvider)
+    strings_and_code_low = (
+        " ".join(str(u) for u in (meta.get("user_strings") or [])).lower()
+        + " "
+        + ((decompiled or "")[:40_000].lower())
+    )
+    if any(
+        needle in strings_and_code_low
+        for needle in (
+            "gosumemory",
+            "osumemorydataprovider",
+            "processmemorydatafinder",
+            "structuredosumemoryreader",
+            ":24050",
+        )
+    ) or re.search(r"\btosu\b", strings_and_code_low):
+        mark_auto_ban("game_memory_bridge", "connects to external game memory reader (:24050/tosu/gosumemory)")
+
+    # 4. Critical forbidden OS/network APIs inside an OTD plugin / cursor filter
+    is_cursor_filter = any(
+        any(
+            bt_kw in str(pc.get("base_type") or "")
+            for bt_kw in ("PositionedPipelineElement", "AsyncPositionedPipelineElement", "PipelineElement", "IFilter")
+        )
+        and not any(
+            non_flt in str(pc.get("base_type") or "")
+            for non_flt in ("OutputMode", "IBinding", "ITool")
+        )
+        for pc in plugin_classes
+    )
+
+    if meta["is_managed_dotnet"]:
+        if "memory_access" in capability_flags:
+            mark_auto_ban("prohibited_memory_api", "imports process memory access API")
+        if "screen_capture" in capability_flags:
+            mark_auto_ban("prohibited_screen_api", "imports screen/pixel capture API")
+        if "hooking_engine" in capability_flags:
+            mark_auto_ban("prohibited_hook_engine", "imports runtime method hooking engine")
+        if "kernel_input_driver" in capability_flags:
+            mark_auto_ban("prohibited_kernel_input", "imports kernel virtual mouse/keyboard injector")
+        if "hardware_serial_spoofer" in capability_flags:
+            mark_auto_ban("prohibited_serial_spoofer", "imports SerialPort hardware mouse spoofer")
+        if is_cursor_filter:
+            if "input_injection" in capability_flags:
+                mark_auto_ban("prohibited_filter_input_inject", "cursor filter injects synthetic OS input")
+            low_imps = " ".join(suspicious_imports).lower()
+            if any(nk in low_imps for nk in ("clientwebsocket", "websockets", "tcpclient", "udpclient", "httpclient", "sockets")):
+                mark_auto_ban("prohibited_filter_network", "cursor filter opens network/WebSocket connection")
+
+    # 5. Official filter filename spoofing (e.g. fishy.moe AimAssistPlugin renamed to Reconstructor.dll)
+    base_stem_low = os.path.splitext(os.path.basename(file_name or ""))[0].strip().lower()
+    asm_name_low = str(meta.get("assembly_name") or "").strip().lower()
+    if (
+        meta["is_managed_dotnet"]
+        and base_stem_low in _EXPECTED_OFFICIAL_ASSEMBLIES
+        and asm_name_low
+        and asm_name_low not in _EXPECTED_OFFICIAL_ASSEMBLIES[base_stem_low]
+    ):
+        mark_auto_ban(
+            "spoofed_official_dll",
+            f"spoofed filename '{os.path.basename(file_name)}' wraps foreign assembly '{meta.get('assembly_name')}'",
+        )
+
     if not decompiled:
         decompiled = _format_fallback_listing(file_name, sha256_full, meta)
 
@@ -911,7 +1080,12 @@ async def dissect_otd_dll(dll_bytes: bytes, file_name: str = "plugin.dll") -> di
     else:
         pos_label = "/".join(pipeline_positions) if pipeline_positions else "OTD Plugin"
         prop_label = f"{len(extracted_props)} slider/property setting(s)" if extracted_props else "0 UI properties"
-        if suspicious_imports:
+        if auto_ban:
+            summary = (
+                f"AUTO-BANNED (RED): Managed .NET ({pos_label}, {prop_label}) - "
+                f"{'; '.join(auto_ban_reasons[:3])}."
+            )
+        elif suspicious_imports:
             summary = (
                 f"ALERT ({threat_level.upper()}): Managed .NET ({pos_label}, {prop_label}) imports external/OS APIs: "
                 f"{', '.join(suspicious_imports[:4])}"
@@ -937,6 +1111,8 @@ async def dissect_otd_dll(dll_bytes: bytes, file_name: str = "plugin.dll") -> di
         "plugin_classes": plugin_classes[:16],
         "capability_flags": capability_flags,
         "threat_level": threat_level,
+        "auto_ban": auto_ban,
+        "auto_ban_reasons": auto_ban_reasons,
         "suspicious_imports": suspicious_imports[:32],
         "referenced_types": (meta.get("type_refs") or [])[:120],
         "user_strings": (meta.get("user_strings") or [])[:60],
