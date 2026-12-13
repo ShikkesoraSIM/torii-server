@@ -1,5 +1,7 @@
+import asyncio
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 
 from app.calculator import init_calculator
@@ -21,6 +23,7 @@ from app.dependencies.fetcher import get_fetcher
 from app.dependencies.scheduler import start_scheduler, stop_scheduler
 from app.log import system_logger
 from app.middleware.hwid_tracking import HwidTrackingMiddleware
+from app.middleware.status_telemetry import StatusTelemetryMiddleware
 from app.middleware.verify_session import VerifySessionMiddleware
 from app.models.mods import init_mods, init_ranked_mods
 from app.models.score import init_ruleset_version_hash
@@ -84,6 +87,14 @@ async def lifespan(app: FastAPI):  # noqa: ARG001
     load_achievements()
     await init_calculator()
 
+    try:
+        from app.database.anticheat_telemetry import ensure_phase2_anticheat_schema
+        from app.database.mod_alert_suppression import ensure_mod_alert_suppression_schema
+        await ensure_phase2_anticheat_schema(engine)
+        await ensure_mod_alert_suppression_schema(engine)
+    except Exception as e:
+        system_logger("AnticheatSchema").warning(f"Phase 2 anticheat schema check skipped: {e}")
+
 
     # Always initialize client-version metadata so we can display client details
     # even when strict validation is disabled.
@@ -102,25 +113,35 @@ async def lifespan(app: FastAPI):  # noqa: ARG001
     # init GeoIP
     await init_geoip()
 
-    # init game server
-    await create_rx_statistics()
-    await create_custom_ruleset_statistics()
-    await calculate_user_rank(True)
-    await daily_challenge_job()
-    await process_daily_challenge_top()
-    await create_banchobot()
-
-    # services
-    await start_email_processor()
-    start_replay_render_poller()
-    await download_service.start_health_check()
-    from app.router.status import start_collector as _start_status_collector
-    await _start_status_collector()
-    await start_cache_tasks()
     init_beatmapset_update_service(fetcher)  # 初始化谱面集更新服务
-    redis_message_system.start()
-    start_scheduler()
-    await user_online_subscriber.start_subscribe()
+
+    process_role = os.getenv("TORII_PROCESS_ROLE", "all").strip().lower()
+    run_worker_services = process_role in ("all", "worker")
+    system_logger("ProcessRole").info(f"Starting lifespan with TORII_PROCESS_ROLE={process_role}")
+
+    if run_worker_services:
+        # init game server
+        await create_rx_statistics()
+        await create_custom_ruleset_statistics()
+        await calculate_user_rank(True)
+        await daily_challenge_job()
+        await process_daily_challenge_top()
+        await create_banchobot()
+
+        # services
+        await start_email_processor()
+        start_replay_render_poller()
+        await download_service.start_health_check()
+        from app.service.mirror_router import mirror_router as _mirror_router
+        asyncio.create_task(_mirror_router.run_active_probe())
+        from app.router.status import start_collector as _start_status_collector
+        await _start_status_collector()
+        await start_cache_tasks()
+        redis_message_system.start()
+        start_scheduler()
+        await user_online_subscriber.start_subscribe()
+        from app.router.notification.server import server as _ws_server
+        await _ws_server.start_rpc_subscriber()
 
     # show the status of AssetProxy
     if settings.enable_asset_proxy:
@@ -131,11 +152,14 @@ async def lifespan(app: FastAPI):  # noqa: ARG001
     # === on shutdown ===
     # stop services
     bg_tasks.stop()
-    await stop_cache_tasks()
-    stop_scheduler()
-    await download_service.stop_health_check()
-    await stop_email_processor()
-    stop_replay_render_poller()
+    if run_worker_services:
+        from app.router.notification.server import server as _ws_server
+        await _ws_server.stop_rpc_subscriber()
+        await stop_cache_tasks()
+        stop_scheduler()
+        await download_service.stop_health_check()
+        await stop_email_processor()
+        stop_replay_render_poller()
 
     # close database & redis
     await engine.dispose()
@@ -204,6 +228,7 @@ if settings.sentry_dsn is not None:
         dsn=str(settings.sentry_dsn),
         send_default_pii=False,
         environment="production" if not settings.debug else "development",
+        ignore_errors=[asyncio.CancelledError],
     )
 
 app = FastAPI(
@@ -250,6 +275,7 @@ if settings.enable_session_verification:
 # Capture X-Torii-HWID on write requests for multi-account correlation.
 # Fire-and-forget — never blocks the response.
 app.add_middleware(HwidTrackingMiddleware)
+app.add_middleware(StatusTelemetryMiddleware)
 
 # CORS 配置
 origins = []

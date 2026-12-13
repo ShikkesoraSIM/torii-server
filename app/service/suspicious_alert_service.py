@@ -3,13 +3,15 @@ from __future__ import annotations
 from collections.abc import Iterable
 import ipaddress
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import hashlib
+from itertools import combinations
 from typing import TYPE_CHECKING, Any
 
 from app.config import settings
 from app.database.beatmap import Beatmap
 from app.database.beatmapset import Beatmapset
+from app.database.mod_alert_suppression import ModAlertSuppression
 from app.database.suspicious_alert import SuspiciousAlert
 from app.database.user import User
 from app.database.user_login_log import UserLoginLog
@@ -112,8 +114,88 @@ class SuspiciousAlertService:
             return value.replace(tzinfo=UTC)
         return value.astimezone(UTC)
 
-    @staticmethod
+    @classmethod
+    def _pair_rule_key(cls, u1: int, u2: int) -> str:
+        a, b = (int(u1), int(u2)) if int(u1) <= int(u2) else (int(u2), int(u1))
+        return f"pair:shared:{a}:{b}"
+
+    @classmethod
+    def _event_rule_keys(
+        cls,
+        kind: str,
+        user_id: int | None,
+        payload: dict[str, Any] | None,
+    ) -> list[str]:
+        data = payload or {}
+        keys: list[str] = [f"kind:{kind}"]
+        uid = user_id or data.get("user_id")
+        if uid is not None:
+            try:
+                keys.append(f"event:{kind}:user:{int(uid)}")
+            except (TypeError, ValueError):
+                pass
+        uname = str(data.get("username") or "").strip().lower()
+        if uname:
+            keys.append(f"event:{kind}:name:{uname}")
+        hwid = str(data.get("hwid") or "").strip().lower()
+        if hwid and kind == "suspicious_account_created":
+            keys.append(f"event:{kind}:hwid:{hwid}")
+        return keys
+
+    @classmethod
+    async def _get_active_suppressions(
+        cls,
+        session: AsyncSession,
+        keys: list[str],
+    ) -> list[ModAlertSuppression]:
+        if not keys:
+            return []
+        try:
+            rows = (
+                await session.exec(
+                    select(ModAlertSuppression).where(col(ModAlertSuppression.rule_key).in_(keys))
+                )
+            ).all()
+        except Exception as exc:
+            logger.debug(f"Suppression lookup skipped: {exc}")
+            return []
+        now_utc = cls._aware_utc(utcnow())
+        active: list[ModAlertSuppression] = []
+        for row in rows:
+            exp = cls._aware_utc(row.expires_at)
+            if exp is None or (now_utc is not None and exp > now_utc):
+                active.append(row)
+        return active
+
+    @classmethod
+    async def _filter_suppressed_shared_peers(
+        cls,
+        session: AsyncSession,
+        user_id: int | None,
+        peer_ids: Iterable[int],
+    ) -> tuple[list[int], set[int]]:
+        """Remove peers whose (user_id, peer_id) pair is blocked/paused, and track mute_ping peers."""
+        peers = [int(p) for p in peer_ids if p is not None]
+        if not peers or user_id is None:
+            return peers, set()
+        key_to_peer = {cls._pair_rule_key(int(user_id), p): p for p in peers}
+        active = await cls._get_active_suppressions(session, list(key_to_peer.keys()))
+        suppressed_peers: set[int] = set()
+        muted_peers: set[int] = set()
+        for rule in active:
+            p = key_to_peer.get(rule.rule_key)
+            if p is None:
+                continue
+            if rule.mode in ("block", "pause"):
+                suppressed_peers.add(p)
+            elif rule.mode == "mute_ping":
+                muted_peers.add(p)
+        remaining = [p for p in peers if p not in suppressed_peers]
+        return remaining, muted_peers
+
+    @classmethod
     async def _create_alert(
+        cls,
         session: AsyncSession,
         *,
         kind: str,
@@ -126,6 +208,13 @@ class SuspiciousAlertService:
         score_id: int | None = None,
         beatmap_id: int | None = None,
     ) -> AlertResult:
+        check_keys = cls._event_rule_keys(kind, user_id, payload)
+        active_rules = await cls._get_active_suppressions(session, check_keys)
+        if any(r.mode in ("block", "pause") for r in active_rules):
+            return AlertResult(created=False, alert=None)
+        if any(r.mode == "mute_ping" for r in active_rules):
+            payload = {**payload, "no_ping": True}
+
         existing = (
             await session.exec(
                 select(SuspiciousAlert).where(SuspiciousAlert.fingerprint == fingerprint)
@@ -374,9 +463,16 @@ class SuspiciousAlertService:
             if user.id in ignored_user_ids or getattr(user, "is_admin", False):
                 return AlertResult(created=False)
 
+            from app.service import hwid_tracker
+
+            if hwid and await hwid_tracker.is_whitelisted(redis, hwid):
+                return AlertResult(created=False)
+
             peer_ids = await cls._unrelated_peers(session, user.id, peer_ids)
+            peer_ids, muted_peers = await cls._filter_suppressed_shared_peers(session, user.id, peer_ids)
             if not peer_ids:
                 return AlertResult(created=False)
+            no_ping = bool(peer_ids) and all(p in muted_peers for p in peer_ids)
             related_users = await cls._usernames_for_ids(session, peer_ids)
             fingerprint = cls._fingerprint(
                 "hwid_activity",
@@ -400,6 +496,7 @@ class SuspiciousAlertService:
                     "related_user_ids": peer_ids,
                     "related_users": related_users,
                     "hwid": hwid,
+                    "no_ping": no_ping,
                 },
             )
             if res.created:
@@ -422,18 +519,26 @@ class SuspiciousAlertService:
             return AlertResult(created=False)
 
         ip_address = str(ip_address)
-        shared_ip_users = await cls._distinct_other_users_by_ip(session, ip_address, exclude_user_id=user.id)
+        shared_ip_users, muted_ip = await cls._filter_suppressed_shared_peers(
+            session, user.id, await cls._distinct_other_users_by_ip(session, ip_address, exclude_user_id=user.id)
+        )
         shared_uuid_users: list[int] = []
+        muted_uuid: set[int] = set()
         if web_uuid:
-            shared_uuid_users = await cls._distinct_other_users_by_web_uuid(session, web_uuid, exclude_user_id=user.id)
+            shared_uuid_users, muted_uuid = await cls._filter_suppressed_shared_peers(
+                session, user.id, await cls._distinct_other_users_by_web_uuid(session, web_uuid, exclude_user_id=user.id)
+            )
 
         shared_hwid_users: list[int] = []
+        muted_hwid: set[int] = set()
         if hwid and redis:
             from app.service import hwid_tracker
 
             if hwid_tracker.is_valid(hwid):
-                shared_hwid_users = await cls._distinct_other_users_by_hwid(
-                    session, redis, hwid, exclude_user_id=user.id
+                shared_hwid_users, muted_hwid = await cls._filter_suppressed_shared_peers(
+                    session,
+                    user.id,
+                    await cls._distinct_other_users_by_hwid(session, redis, hwid, exclude_user_id=user.id),
                 )
 
         reasons: list[str] = []
@@ -457,6 +562,8 @@ class SuspiciousAlertService:
             return AlertResult(created=False)
 
         related_ids = sorted(set(shared_ip_users + shared_uuid_users + shared_hwid_users))
+        all_muted_reg = muted_ip | muted_uuid | muted_hwid
+        no_ping_reg = bool(related_ids) and all(p in all_muted_reg for p in related_ids)
         related_users = await cls._usernames_for_ids(session, related_ids)
         fingerprint = cls._fingerprint(
             "registration",
@@ -488,6 +595,7 @@ class SuspiciousAlertService:
                 "reasons": reasons,
                 "related_user_ids": related_ids,
                 "related_users": related_users,
+                "no_ping": no_ping_reg,
             },
         )
 
@@ -546,25 +654,33 @@ class SuspiciousAlertService:
         reasons: list[str] = []
         severity = "warning"
 
-        shared_ip_users = await cls._distinct_other_users_by_ip(session, ip_address, exclude_user_id=user_id)
+        shared_ip_users, muted_ip_login = await cls._filter_suppressed_shared_peers(
+            session, user_id, await cls._distinct_other_users_by_ip(session, ip_address, exclude_user_id=user_id)
+        )
         if len(shared_ip_users) >= settings.suspicious_shared_ip_user_threshold:
             reasons.append(f"login IP already seen on {len(shared_ip_users)} other account(s)")
             severity = "critical" if len(shared_ip_users) >= settings.suspicious_shared_ip_critical_threshold else severity
 
         shared_uuid_users: list[int] = []
+        muted_uuid_login: set[int] = set()
         if web_uuid:
-            shared_uuid_users = await cls._distinct_other_users_by_web_uuid(session, web_uuid, exclude_user_id=user_id)
+            shared_uuid_users, muted_uuid_login = await cls._filter_suppressed_shared_peers(
+                session, user_id, await cls._distinct_other_users_by_web_uuid(session, web_uuid, exclude_user_id=user_id)
+            )
             if shared_uuid_users:
                 reasons.append(f"web UUID already seen on {len(shared_uuid_users)} other account(s)")
                 severity = "critical"
 
         shared_hwid_users: list[int] = []
+        muted_hwid_login: set[int] = set()
         if hwid and redis:
             from app.service import hwid_tracker
 
             if hwid_tracker.is_valid(hwid):
-                shared_hwid_users = await cls._distinct_other_users_by_hwid(
-                    session, redis, hwid, exclude_user_id=user_id
+                shared_hwid_users, muted_hwid_login = await cls._filter_suppressed_shared_peers(
+                    session,
+                    user_id,
+                    await cls._distinct_other_users_by_hwid(session, redis, hwid, exclude_user_id=user_id),
                 )
                 if shared_hwid_users:
                     if not await hwid_tracker.is_whitelisted(redis, hwid):
@@ -574,7 +690,8 @@ class SuspiciousAlertService:
                         shared_hwid_users = []
 
         normalized_label = (client_label or "").strip().lower()
-        if version_hash and normalized_label in GENERIC_CLIENT_LABELS:
+        unknown_client_hash = bool(version_hash and normalized_label in GENERIC_CLIENT_LABELS)
+        if unknown_client_hash:
             reasons.append("client hash is unknown or unresolved")
             severity = "critical"
 
@@ -587,6 +704,8 @@ class SuspiciousAlertService:
             reasons.append("new device/location login")
 
         related_ids = sorted(set(shared_ip_users + shared_uuid_users + shared_hwid_users))
+        all_muted_login = muted_ip_login | muted_uuid_login | muted_hwid_login
+        no_ping_login = (not unknown_client_hash) and bool(related_ids) and all(p in all_muted_login for p in related_ids)
         related_users = await cls._usernames_for_ids(session, related_ids)
         fingerprint = cls._fingerprint(
             "login",
@@ -621,6 +740,7 @@ class SuspiciousAlertService:
                 "reasons": reasons,
                 "related_user_ids": related_ids,
                 "related_users": related_users,
+                "no_ping": no_ping_login,
             },
         )
 
@@ -836,6 +956,145 @@ class SuspiciousAlertService:
             session.add(alert)
             await session.commit()
         return True
+
+    @classmethod
+    async def apply_alert_suppression(
+        cls,
+        session: AsyncSession,
+        alert: SuspiciousAlert,
+        *,
+        action: str,
+        moderator_discord_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Create or update suppression rules from a Discord moderation alert interaction.
+
+        Supported actions:
+        - "mute_ping": keep posting future occurrences to Discord, without @here pings.
+        - "pause7d": completely suppress matching occurrences for 7 days.
+        - "pause30d": completely suppress matching occurrences for 30 days.
+        - "block": permanently stop sending matching occurrences.
+        """
+        now = utcnow()
+        if action == "mute_ping":
+            mode = "mute_ping"
+            expires_at = None
+        elif action == "pause7d":
+            mode = "pause"
+            expires_at = now + timedelta(days=7)
+        elif action == "pause30d":
+            mode = "pause"
+            expires_at = now + timedelta(days=30)
+        elif action == "block":
+            mode = "block"
+            expires_at = None
+        else:
+            raise ValueError(f"Unsupported suppression action: {action}")
+
+        data = alert.payload or {}
+        kind = str(alert.kind)
+        uid = alert.user_id if alert.user_id is not None else data.get("user_id")
+        uname = str(data.get("username") or "").strip()
+        related_raw = data.get("related_user_ids") or []
+        related_ids = [int(x) for x in related_raw if str(x).isdigit()]
+
+        specs: list[tuple[str, int | None, int | None, str]] = []
+        if kind in ("suspicious_login", "suspicious_account_created") and uid is not None and related_ids:
+            cluster = sorted({int(uid), *related_ids})
+            rel_names = data.get("related_users") or [f"#{r}" for r in related_ids]
+            scope_desc = f"shared login/device between {uname or f'#{uid}'} and {', '.join(str(x) for x in rel_names[:4])}"
+            for a, b in combinations(cluster, 2):
+                specs.append((cls._pair_rule_key(a, b), a, b, scope_desc[:250]))
+        else:
+            target_label = f"{kind} for {uname or (f'#{uid}' if uid else 'event')}"
+            scope_desc = target_label
+            if uid is not None:
+                specs.append((f"event:{kind}:user:{int(uid)}", int(uid), None, target_label[:250]))
+            if uname:
+                specs.append((f"event:{kind}:name:{uname.lower()}", int(uid) if uid is not None else None, None, target_label[:250]))
+            hwid = str(data.get("hwid") or "").strip().lower()
+            if not specs and hwid:
+                specs.append((f"event:{kind}:hwid:{hwid}", None, None, f"{kind} on HWID {hwid[:12]}"[:250]))
+
+        saved_keys: list[str] = []
+        for rule_key, u_a, u_b, lbl in specs:
+            existing = (
+                await session.exec(
+                    select(ModAlertSuppression).where(ModAlertSuppression.rule_key == rule_key)
+                )
+            ).first()
+            if existing is None:
+                existing = ModAlertSuppression(
+                    rule_key=rule_key,
+                    kind=kind,
+                    mode=mode,
+                    user_id=u_a,
+                    peer_user_id=u_b,
+                    label=lbl,
+                    added_by_discord_id=moderator_discord_id,
+                    source_alert_id=alert.id,
+                    expires_at=expires_at,
+                    created_at=now,
+                    updated_at=now,
+                )
+                session.add(existing)
+            else:
+                existing.mode = mode
+                existing.label = lbl
+                existing.added_by_discord_id = moderator_discord_id
+                existing.source_alert_id = alert.id
+                existing.expires_at = expires_at
+                existing.updated_at = now
+                session.add(existing)
+            saved_keys.append(rule_key)
+
+        alert.resolved_at = now
+        session.add(alert)
+
+        # Also resolve any sibling pending/unresolved alerts for the same user/cluster so queued duplicates don't fire
+        if mode in ("block", "pause"):
+            cluster_ids = sorted({int(uid), *related_ids}) if uid is not None else []
+            if cluster_ids:
+                siblings = (
+                    await session.exec(
+                        select(SuspiciousAlert).where(
+                            SuspiciousAlert.kind == kind,
+                            col(SuspiciousAlert.user_id).in_(cluster_ids),
+                            SuspiciousAlert.resolved_at.is_(None),
+                        )
+                    )
+                ).all()
+                for sib in siblings:
+                    sib.resolved_at = now
+                    session.add(sib)
+
+        await session.commit()
+        return {
+            "ok": True,
+            "action": action,
+            "mode": mode,
+            "scope": scope_desc,
+            "rules_count": len(saved_keys),
+            "rule_keys": saved_keys,
+            "expires_at": expires_at.isoformat() if expires_at else None,
+        }
+
+    @classmethod
+    async def undo_alert_suppression(cls, session: AsyncSession, alert_id: int) -> dict[str, Any]:
+        rows = (
+            await session.exec(
+                select(ModAlertSuppression).where(ModAlertSuppression.source_alert_id == alert_id)
+            )
+        ).all()
+        removed = 0
+        for row in rows:
+            await session.delete(row)
+            removed += 1
+        alert = await session.get(SuspiciousAlert, alert_id)
+        if alert is not None:
+            alert.resolved_at = None
+            session.add(alert)
+        await session.commit()
+        return {"ok": True, "removed": removed}
 
     @staticmethod
     async def maybe_record_high_pp_alert(

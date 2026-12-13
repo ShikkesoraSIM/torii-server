@@ -161,6 +161,61 @@ async def resolve_alert(
     return {"ok": True}
 
 
+@router.get("/mod-alerts/recent", tags=["Moderation Alerts"])
+async def get_recent_dispatched_mod_alerts(
+    session: Database,
+    x_torii_mod_alert_token: Annotated[str | None, Header(alias="X-Torii-Mod-Alert-Token")] = None,
+    limit: int = 35,
+):
+    _validate_mod_alert_token(x_torii_mod_alert_token)
+    from app.database.suspicious_alert import SuspiciousAlert
+    from sqlmodel import col, select
+
+    rows = (
+        await session.exec(
+            select(SuspiciousAlert)
+            .where(
+                col(SuspiciousAlert.dispatched_at).is_not(None),
+                col(SuspiciousAlert.resolved_at).is_(None),
+            )
+            .order_by(col(SuspiciousAlert.id).desc())
+            .limit(max(1, min(limit, 80)))
+        )
+    ).all()
+    return {"alerts": [_serialize_alert(row) for row in rows]}
+
+
+@router.post("/mod-alerts/{alert_id}/suppress", tags=["Moderation Alerts"])
+async def suppress_mod_alert(
+    alert_id: int,
+    action: str,
+    session: Database,
+    x_torii_mod_alert_token: Annotated[str | None, Header(alias="X-Torii-Mod-Alert-Token")] = None,
+    moderator_id: int | None = None,
+):
+    _validate_mod_alert_token(x_torii_mod_alert_token)
+    if action not in ("mute_ping", "pause7d", "pause30d", "block"):
+        raise HTTPException(status_code=400, detail="invalid suppression action")
+
+    alert = await _get_alert(session, alert_id)
+    return await SuspiciousAlertService.apply_alert_suppression(
+        session,
+        alert,
+        action=action,
+        moderator_discord_id=moderator_id,
+    )
+
+
+@router.post("/mod-alerts/{alert_id}/unsuppress", tags=["Moderation Alerts"])
+async def unsuppress_mod_alert(
+    alert_id: int,
+    session: Database,
+    x_torii_mod_alert_token: Annotated[str | None, Header(alias="X-Torii-Mod-Alert-Token")] = None,
+):
+    _validate_mod_alert_token(x_torii_mod_alert_token)
+    return await SuspiciousAlertService.undo_alert_suppression(session, alert_id)
+
+
 @router.post("/mod-alerts/backfill-high-pp", tags=["Moderation Alerts"])
 async def backfill_high_pp_alerts(
     session: Database,
