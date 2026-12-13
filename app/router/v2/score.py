@@ -1,3 +1,7 @@
+from app.service import client_attestation, hwid_tracker
+from app.dependencies.geoip import get_client_ip
+from app.database.auth import OAuthToken
+from app.database.user_account_history import UserAccountHistory, UserAccountHistoryType
 from datetime import UTC, date
 import time
 from typing import Annotated
@@ -48,6 +52,7 @@ from app.models.beatmap import BeatmapRankStatus
 from app.models.room import RoomCategory
 from app.models.score import (
     GameMode,
+    HitResult,
     LeaderboardType,
     Rank,
     SoloScoreSubmissionInfo,
@@ -81,7 +86,7 @@ from fastapi_limiter.depends import RateLimiter
 from httpx import HTTPError
 from pydantic import BaseModel
 from sqlalchemy.orm import joinedload
-from sqlmodel import col, exists, func, select
+from sqlmodel import col, delete, exists, func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 READ_SCORE_TIMEOUT = 10
@@ -220,12 +225,12 @@ async def _process_user(score_id: int, user_id: int, redis: Redis, fetcher: Fetc
             return
         score_token = (await session.exec(select(ScoreToken.id).where(ScoreToken.score_id == score_id))).first()
         if not score_token:
-            logger.warning(
-                "ScoreToken for score {score_id} not found when processing user {user_id}",
+            logger.info(
+                "ScoreToken for score {score_id} already expired/cleaned when processing user {user_id}; falling back to score_id",
                 score_id=score_id,
                 user_id=user_id,
             )
-            return
+            score_token = score_id
         beatmap = (
             await session.exec(
                 select(Beatmap.total_length, Beatmap.beatmap_status).where(Beatmap.id == score.beatmap_id)
@@ -264,6 +269,152 @@ async def _process_user_background(score_id: int, user_id: int, redis: Redis, fe
         )
 
 
+async def _auto_restrict_exploit(
+    db: AsyncSession,
+    redis: Redis,
+    user: User,
+    request: Request | None,
+    reason: str,
+) -> None:
+    """Automatically restrict accounts submitting unmistakably forged API payloads
+    and blacklist their IP + hardware identifiers in Redis."""
+    user_id = user.id
+    if getattr(user, "is_admin", False) or user_id in settings.client_check_exempt_user_ids:
+        logger.warning("[auto_restrict] skipped for exempt/admin user_id={} reason={}", user_id, reason)
+        return
+
+    client_ip = get_client_ip(request) if request is not None else None
+    blacklisted_hwids: list[str] = []
+    try:
+        user.priv = 0
+        db.add(user)
+        db.add(
+            UserAccountHistory(
+                user_id=user_id,
+                type=UserAccountHistoryType.RESTRICTION,
+                permanent=True,
+                length=0,
+                description=f"[Auto-Anticheat] {reason[:450]}",
+            )
+        )
+        await db.exec(
+            delete(OAuthToken).where(
+                OAuthToken.user_id == user_id,
+                OAuthToken.client_id == settings.osu_client_id,
+            )
+        )
+        await db.commit()
+    except Exception as db_err:
+        logger.warning("[auto_restrict] DB restriction failed user_id={} err={}", user_id, db_err)
+        try:
+            await db.rollback()
+        except Exception:
+            pass
+
+    try:
+        if client_ip and client_ip not in ("127.0.0.1", "::1", "unknown"):
+            await redis.sadd("ip:blacklist", client_ip)
+        if request is not None:
+            blacklisted_hwids = await hwid_tracker.blacklist_headers(redis, request.headers)
+        await redis.publish("osu-channel:user:invalidate", f'{{"user_id": {user_id}}}')
+    except Exception as r_err:
+        logger.warning("[auto_restrict] Redis blacklist failed user_id={} err={}", user_id, r_err)
+
+    logger.warning(
+        "[auto_restrict] RESTRICTED user_id={} ip={} hwids={} reason={}",
+        user_id,
+        client_ip,
+        blacklisted_hwids,
+        reason,
+    )
+
+
+async def _wait_for_replay_then_process(
+    score_id: int,
+    user_id: int,
+    score_gamemode: GameMode,
+    redis: Redis,
+    fetcher: Fetcher,
+) -> None:
+    """Replay-gated PP & leaderboard processing for passed ranked scores.
+
+    The Torii client submits PUT /solo/scores/{token} first and immediately calls
+    Spectator.EndPlaying(), which writes the .osr replay and sets scores.has_replay=1
+    within ~0.4-2.0s. API scripts never run a Spectator session and never upload a
+    replay, so they permanently receive 0 PP and zero leaderboard placement.
+    """
+    # Wait up to ~75s for slow Wi-Fi / SignalR Spectator uploads or immediate client HTTPS fallback
+    poll_delays = [0.4, 0.4, 0.5, 0.7] + [1.0] * 33 + [2.0] * 20
+    replay_confirmed = False
+    for delay in poll_delays:
+        await asyncio.sleep(delay)
+        try:
+            async with with_db() as check_session:
+                has_rep = (
+                    await check_session.exec(select(Score.has_replay).where(Score.id == score_id))
+                ).first()
+            if has_rep:
+                replay_confirmed = True
+                break
+        except Exception as poll_err:
+            logger.debug("[replay_gate] poll failed score_id={} err={}", score_id, poll_err)
+
+    if replay_confirmed:
+        # Note: if client HTTPS fallback uploaded the replay during this window, it may have
+        # already marked processed=True; check before running duplicate PP/stat passes.
+        already_processed = False
+        try:
+            async with with_db() as check_proc:
+                proc_row = (
+                    await check_proc.exec(select(Score.processed).where(Score.id == score_id))
+                ).first()
+                already_processed = bool(proc_row)
+        except Exception:
+            pass
+        if already_processed:
+            logger.info("[replay_gate] score_id={} user_id={} already processed by HTTPS replay fallback", score_id, user_id)
+            return
+
+        logger.info("[replay_gate] replay confirmed score_id={} user_id={} -> processing PP/leaderboard", score_id, user_id)
+        await _process_user_background(score_id, user_id, redis, fetcher)
+        try:
+            await refresh_user_cache_background(redis, user_id, score_gamemode)
+        except Exception as c_err:
+            logger.warning("[replay_gate] cache refresh failed score_id={} err={}", score_id, c_err)
+        try:
+            await _process_user_achievement(score_id)
+        except Exception as a_err:
+            logger.warning("[replay_gate] achievement check failed score_id={} err={}", score_id, a_err)
+        return
+
+    logger.warning(
+        "[replay_gate] NO REPLAY after 75s score_id={} user_id={} -> withholding PP and leaderboard (0 PP, pending client recovery)",
+        score_id,
+        user_id,
+    )
+    try:
+        async with with_db() as s:
+            sc = await s.get(Score, score_id)
+            if sc is not None and not sc.has_replay:
+                sc.ranked = False
+                sc.pp = 0
+                sc.processed = True
+                s.add(sc)
+                await s.commit()
+        await redis.publish("osu-channel:score:processed", f'{{"ScoreId": {score_id}}}')
+    except Exception as fin_err:
+        logger.warning("[replay_gate] finalize unranked failed score_id={} err={}", score_id, fin_err)
+
+    # Track unsubmitted-replay count on the user's anti-cheat profile for Admin Panel visibility
+    # (never auto-restricts the account; score remains 0 PP until client uploads verified .osr).
+    try:
+        from app.service import anticheat_telemetry_service
+        async with with_db() as ac_db:
+            await anticheat_telemetry_service.refresh_user_no_replay_metrics(ac_db, int(user_id))
+    except Exception as nr_err:
+        logger.warning("[replay_gate] no-replay telemetry update failed user_id={} err={}", user_id, nr_err)
+
+
 async def submit_score(
     background_task: BackgroundTasks,
     info: SoloScoreSubmissionInfo,
@@ -272,6 +423,8 @@ async def submit_score(
     db: AsyncSession,
     redis: Redis,
     fetcher: Fetcher,
+    request: Request | None = None,
+    expected_beatmap_id: int | None = None,
 ):
     # 立即获取用户ID，避免后续的懒加载问题
     user_id = current_user.id
@@ -369,6 +522,132 @@ async def submit_score(
                 except HTTPError:
                     raise HTTPException(status_code=404, detail="Beatmap not found")
 
+                # Torii anti-exploit sanity checks + auto-restrict trap
+                if expected_beatmap_id is not None and score_token.beatmap_id != expected_beatmap_id:
+                    await _auto_restrict_exploit(
+                        db, redis, current_user, request,
+                        f"Score token beatmap_id swap (token={score_token.beatmap_id} path={expected_beatmap_id})",
+                    )
+                    raise HTTPException(status_code=403, detail="Score rejected: beatmap mismatch.")
+
+                if request is not None and user_id not in settings.client_check_exempt_user_ids:
+                    bound_hwid = await redis.get(f"score_token:hwid:{token}")
+                    if isinstance(bound_hwid, bytes):
+                        bound_hwid = bound_hwid.decode("utf-8", errors="ignore")
+                    req_hwid = (request.headers.get("x-torii-hwid") or "").strip().lower()
+                    if bound_hwid and req_hwid and bound_hwid != req_hwid:
+                        logger.warning(
+                            "[submit_score] REJECTED token HWID mismatch user_id={} token={}",
+                            user_id, token,
+                        )
+                        raise HTTPException(status_code=403, detail="Score rejected: session device mismatch.")
+
+                if info.accuracy < 0.0 or info.accuracy > 1.0001 or any((v or 0) < 0 for v in (info.statistics or {}).values()):
+                    await _auto_restrict_exploit(
+                        db, redis, current_user, request,
+                        f"Forged accuracy or negative hit stats (acc={info.accuracy}, beatmap={beatmap})",
+                    )
+                    raise HTTPException(status_code=403, detail="Score rejected: invalid statistics.")
+
+                _s_great = int((info.statistics or {}).get(HitResult.GREAT, 0) or 0)
+                _s_ok = int((info.statistics or {}).get(HitResult.OK, 0) or 0)
+                _s_meh = int((info.statistics or {}).get(HitResult.MEH, 0) or 0)
+                _s_miss = int((info.statistics or {}).get(HitResult.MISS, 0) or 0)
+                _s_perf = int((info.statistics or {}).get(HitResult.PERFECT, 0) or 0)
+                _s_good = int((info.statistics or {}).get(HitResult.GOOD, 0) or 0)
+
+                if info.passed and _s_miss > 0 and info.accuracy >= 0.9999:
+                    await _auto_restrict_exploit(
+                        db, redis, current_user, request,
+                        f"Impossible 100% accuracy with misses={_s_miss} on beatmap={beatmap}",
+                    )
+                    raise HTTPException(status_code=403, detail="Score rejected: impossible accuracy.")
+
+                if info.total_score_without_mods < 0 or info.total_score_without_mods > 2_500_000 or info.total_score < 0 or info.total_score > 6_000_000:
+                    await _auto_restrict_exploit(
+                        db, redis, current_user, request,
+                        f"Forged score bounds total={info.total_score} base={info.total_score_without_mods} beatmap={beatmap}",
+                    )
+                    raise HTTPException(status_code=403, detail="Score rejected: invalid score bounds.")
+
+                max_allowed_combo = max((db_beatmap.max_combo or 0) * 3, 50_000)
+                if info.max_combo < 0 or info.max_combo > max_allowed_combo:
+                    await _auto_restrict_exploit(
+                        db, redis, current_user, request,
+                        f"Forged max_combo={info.max_combo} map_max={db_beatmap.max_combo} beatmap={beatmap}",
+                    )
+                    raise HTTPException(status_code=403, detail="Score rejected: invalid max combo.")
+
+                _mod_acronyms = {str((_m.get("acronym") or "")).upper() for _m in (info.mods or []) if isinstance(_m, dict)}
+                _has_early_pass_mod = bool(_mod_acronyms & {"NF", "AT", "CN", "TP"})
+                _is_ranked_map = db_beatmap.beatmap_status.has_pp()
+
+                # Reject absurdly instant (<5s) ranked passes without auto-restricting:
+                # legitimate players can finish early with NF quit, Torii Skip Breaks,
+                # or high DT/WU speed multipliers, so wall-clock duration must NEVER auto-ban.
+                if (
+                    info.passed
+                    and _is_ranked_map
+                    and not _has_early_pass_mod
+                    and getattr(db_beatmap, "hit_length", 0)
+                    and db_beatmap.hit_length >= 45
+                    and score_token.created_at is not None
+                ):
+                    _now_utc = utcnow()
+                    if _now_utc.tzinfo is None:
+                        _now_utc = _now_utc.replace(tzinfo=UTC)
+                    _created_utc = (
+                        score_token.created_at.replace(tzinfo=UTC)
+                        if score_token.created_at.tzinfo is None
+                        else score_token.created_at.astimezone(UTC)
+                    )
+                    elapsed_sec = (_now_utc - _created_utc).total_seconds()
+                    if elapsed_sec < 5.0:
+                        logger.warning(
+                            "[submit_score] Rejected instant ranked pass user_id={} beatmap={} elapsed={:.1f}s hit_length={}s",
+                            user_id, beatmap, elapsed_sec, db_beatmap.hit_length,
+                        )
+                        raise HTTPException(status_code=400, detail="Score rejected: play duration too short.")
+
+                _map_objects = int((db_beatmap.count_circles or 0) + (db_beatmap.count_sliders or 0) + (db_beatmap.count_spinners or 0))
+                if info.passed and _map_objects >= 20:
+                    if info.ruleset_id == 0:
+                        _tot_hits = _s_great + _s_ok + _s_meh + _s_miss
+                        if _tot_hits > int(_map_objects * 1.5) + 40:
+                            await _auto_restrict_exploit(
+                                db, redis, current_user, request,
+                                f"Forged osu hit count hits={_tot_hits} vs map_objects={_map_objects} beatmap={beatmap}",
+                            )
+                            raise HTTPException(status_code=403, detail="Score rejected: invalid hit object count.")
+                        if not _has_early_pass_mod and _is_ranked_map and (_tot_hits == 0 or _tot_hits < int(_map_objects * 0.5) - 20):
+                            logger.warning(
+                                "[submit_score] Rejected incomplete ranked osu pass user_id={} beatmap={} hits={} map_objects={}",
+                                user_id, beatmap, _tot_hits, _map_objects,
+                            )
+                            raise HTTPException(status_code=400, detail="Score rejected: incomplete hit object count.")
+                        if _s_great == 0 and _s_ok == 0 and _s_meh == 0 and info.accuracy > 0.05:
+                            await _auto_restrict_exploit(
+                                db, redis, current_user, request,
+                                f"Impossible accuracy={info.accuracy} with zero hits on beatmap={beatmap}",
+                            )
+                            raise HTTPException(status_code=403, detail="Score rejected: invalid accuracy.")
+                    elif info.ruleset_id == 1:
+                        _tot_hits = _s_great + _s_ok + _s_miss
+                        if _tot_hits > int(_map_objects * 1.8) + 40:
+                            await _auto_restrict_exploit(
+                                db, redis, current_user, request,
+                                f"Forged taiko hit count hits={_tot_hits} vs map_objects={_map_objects} beatmap={beatmap}",
+                            )
+                            raise HTTPException(status_code=403, detail="Score rejected: invalid hit object count.")
+                    elif info.ruleset_id == 3:
+                        _tot_hits = _s_perf + _s_great + _s_good + _s_ok + _s_meh + _s_miss
+                        if _tot_hits > int(_map_objects * 3.5) + 60:
+                            await _auto_restrict_exploit(
+                                db, redis, current_user, request,
+                                f"Forged mania hit count hits={_tot_hits} vs map_objects={_map_objects} beatmap={beatmap}",
+                            )
+                            raise HTTPException(status_code=403, detail="Score rejected: invalid hit object count.")
+
                 status = db_beatmap.beatmap_status
 
                 t0 = time.time()
@@ -397,6 +676,7 @@ async def submit_score(
                 await redis.delete(lock_key)
 
             score_id = score.id
+            score_beatmap_id = score.beatmap_id
 
             t_commit = time.time()
             # Refresh MySQL REPEATABLE READ snapshot so we see the committed state.
@@ -408,9 +688,34 @@ async def submit_score(
                 score_id,
             )
 
-            # Failed / quit submissions do not need to block the client on
-            # statistics and leaderboard housekeeping before returning.
-            if score.passed:
+            if isinstance(getattr(info, "torii_raw_input", None), dict):
+                try:
+                    from app.service.anticheat_telemetry_service import persist_score_raw_hid_telemetry
+                    async with with_db() as hid_db:
+                        await persist_score_raw_hid_telemetry(
+                            hid_db,
+                            score_id=int(score_id),
+                            user_id=int(user_id),
+                            beatmap_id=int(score_beatmap_id) if score_beatmap_id is not None else None,
+                            raw_input=info.torii_raw_input,
+                        )
+                except Exception as hid_err:
+                    logger.warning("[submit_score] raw hid telemetry persist skipped score_id={} err={}", score_id, hid_err)
+
+            # Replay-gated PP & leaderboard: for passed ranked scores (non-exempt users),
+            # defer _process_user until Spectator uploads the real .osr replay (has_replay=1).
+            _deferred_for_replay = False
+            if score.passed and score.ranked and user_id not in settings.client_check_exempt_user_ids:
+                _deferred_for_replay = True
+                logger.info(
+                    "[submit_score] deferring PP/leaderboard until Spectator replay arrives score_id={} user_id={}",
+                    score_id,
+                    user_id,
+                )
+                background_task.add_task(
+                    _wait_for_replay_then_process, score_id, user_id, score.gamemode, redis, fetcher
+                )
+            elif score.passed:
                 t_user = time.time()
                 logger.info("[submit_score] BEFORE _process_user score_id={} user_id={}", score_id, user_id)
                 _process_user_succeeded = False
@@ -562,15 +867,13 @@ async def submit_score(
 
     score_gamemode = score.gamemode
 
-    # Kick off cache refresh as a background task so the score submission response
-    # is returned to the client immediately without waiting for pp-dev recalculation.
-    # Previously this was awaited inline, causing 10-30s timeouts because pp-dev
-    # calculations (2.5s each x many scores) blocked the response.
-    if user_id is not None:
-        background_task.add_task(refresh_user_cache_background, redis, user_id, score_gamemode)
+    # Kick off cache refresh & achievements as background tasks unless deferred for replay verification
+    if not locals().get("_deferred_for_replay", False):
+        if user_id is not None:
+            background_task.add_task(refresh_user_cache_background, redis, user_id, score_gamemode)
 
-    # Achievements can stay async
-    background_task.add_task(_process_user_achievement, resp["id"])
+        # Achievements can stay async
+        background_task.add_task(_process_user_achievement, resp["id"])
 
     logger.info("[submit_score] END user_id={} score_id={}", user_id, resp["id"])
     return resp
@@ -935,6 +1238,31 @@ async def create_solo_score(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid ruleset ID")
 
+    _score_exempt = user_id in settings.client_check_exempt_user_ids
+    if not _score_exempt:
+        _hdr_ok, _hdr_reason = client_attestation.has_valid_torii_client_headers(
+            request.headers,
+            require_v2=settings.require_client_attestation,
+        )
+        if not _hdr_ok:
+            raise HTTPException(
+                status_code=403,
+                detail="Only the official Torii client is allowed to submit scores.",
+            )
+    _att_ok, _att_reason = await client_attestation.verify_attestation(
+        redis,
+        request.headers,
+        action=f"score:{beatmap_id}",
+        version_hash=version_hash,
+        require=(settings.require_client_attestation and not _score_exempt),
+    )
+    if not _att_ok:
+        logger.warning(f"Solo score attestation failed for user {user_id} on beatmap {beatmap_id}: {_att_reason}")
+        raise HTTPException(
+            status_code=403,
+            detail="Client integrity verification failed. Please update to the latest official Torii client.",
+        )
+
     client_version = await verification_service.validate_client_version(version_hash)
 
     # torii: las cuentas de prueba propias corren builds compilados a mano, o sea
@@ -954,7 +1282,7 @@ async def create_solo_score(
             f"(version hash: {version_hash})"
         )
         raise HTTPException(status_code=422, detail="invalid client hash")
-    if not any((client_version.client_name, client_version.version, client_version.os)) and version_hash:
+    if client_version and not any((client_version.client_name, client_version.version, client_version.os)) and version_hash:
         await verification_service.record_unknown_hash(
             version_hash,
             user_agent=request.headers.get("user-agent") or "",
@@ -970,35 +1298,66 @@ async def create_solo_score(
             detail="You are restricted from creating score tokens on Torii.",
         )
 
-    beatmap = await Beatmap.get_or_fetch(db, fetcher, bid=beatmap_id)
+    # Per-user score token rate limit (prevents token farming / spam)
+    if user_id not in settings.client_check_exempt_user_ids:
+        _tok_rl_key = f"ratelimit:score_token:{user_id}"
+        _tok_cnt = await redis.incr(_tok_rl_key)
+        if _tok_cnt == 1:
+            await redis.expire(_tok_rl_key, 60)
+        elif _tok_cnt > 25:
+            raise HTTPException(status_code=429, detail="Too many score token requests. Please slow down.")
+
+    try:
+        beatmap = await Beatmap.get_or_fetch(db, fetcher, bid=beatmap_id)
+    except (ValueError, LookupError):
+        beatmap = None
     if not beatmap:
         raise HTTPException(status_code=404, detail="beatmap not found")
 
     # Local uploads can end up with hash drift between editor/export/import paths.
     # For local maps we trust the beatmap_id and only enforce hash for non-local maps.
     if not beatmap.is_local and beatmap.checksum and beatmap.checksum.lower() != beatmap_hash.lower():
-        # Checksum mismatch — the map may have been updated on osu! since we last
-        # synced.  Re-fetch from the official API to get the latest checksum before
-        # rejecting the score.  This handles pending/qualified/WIP maps that update
-        # frequently and mirrors that lag behind.
         try:
             fresh_resp = await fetcher.get_beatmap(beatmap_id, None)
             fresh_checksum = (fresh_resp.get("checksum") or "").lower()
+            if fresh_checksum != beatmap_hash.lower():
+                try:
+                    by_md5 = await fetcher.get_beatmap(None, beatmap_hash.lower())
+                    if int(by_md5.get("id") or 0) == beatmap_id:
+                        fresh_resp = by_md5
+                        fresh_checksum = (by_md5.get("checksum") or "").lower()
+                except Exception:
+                    pass
             if fresh_checksum and fresh_checksum == beatmap_hash.lower():
-                # API confirms the client has the correct (newer) version — update our DB.
                 beatmap.checksum = fresh_checksum
                 fresh_ranked = fresh_resp.get("ranked")
                 if fresh_ranked is not None:
                     try:
                         from app.database.beatmap import BeatmapRankStatus
+
                         beatmap.beatmap_status = BeatmapRankStatus(int(fresh_ranked))
                     except (TypeError, ValueError):
                         pass
                 db.add(beatmap)
                 await db.commit()
                 await db.refresh(beatmap)
+                try:
+                    from app.database.beatmap import clear_cached_beatmap_raws
+                    from app.dependencies.storage import get_storage_service
+                    from app.service.beatmapset_cache_service import get_beatmapset_cache_service
+
+                    cache_svc = get_beatmapset_cache_service(redis)
+                    await cache_svc.invalidate_beatmapset_cache(beatmap.beatmapset_id)
+                    await cache_svc.invalidate_beatmap_lookup_cache(beatmap_id)
+                    await clear_cached_beatmap_raws(redis, [beatmap_id])
+                    storage = get_storage_service()
+                    osz_cache = f"cache/beatmapsets/{beatmap.beatmapset_id}.osz"
+                    if await storage.is_exists(osz_cache):
+                        await storage.delete_file(osz_cache)
+                except Exception as cache_err:
+                    logger.debug("Cache invalidation after score checksum heal failed: {}", cache_err)
                 logger.info(
-                    "Beatmap {} checksum updated from API (client had newer version): {}",
+                    "Beatmap {} checksum updated from mirrors (client had newer version): {}",
                     beatmap_id,
                     fresh_checksum,
                 )
@@ -1021,7 +1380,10 @@ async def create_solo_score(
         )
 
     # 确保谱面存在于数据库中，防止外键约束失败
-    await Beatmap.get_or_fetch(db, fetcher, bid=beatmap_id)
+    try:
+        await Beatmap.get_or_fetch(db, fetcher, bid=beatmap_id)
+    except (ValueError, LookupError):
+        raise HTTPException(status_code=404, detail="beatmap not found")
 
     background_task.add_task(_preload_beatmap_for_pp_calculation, beatmap_id)
     client_version_label = _derive_client_version_label(client_version, request, version_hash)
@@ -1046,6 +1408,12 @@ async def create_solo_score(
         db.add(score_token)
         await db.commit()
         await db.refresh(score_token)
+        _req_hwid = (request.headers.get("x-torii-hwid") or "").strip().lower()
+        if hwid_tracker.is_valid(_req_hwid):
+            try:
+                await redis.set(f"score_token:hwid:{score_token.id}", _req_hwid, ex=7200)
+            except Exception:
+                pass
         logger.debug(
             "User {user_id} created solo score {score_token} for beatmap {beatmap_id} "
             "(mode: {mode}), using client {client_version}",
@@ -1066,6 +1434,7 @@ async def create_solo_score(
     responses={200: api_doc("单曲成绩提交结果。", ScoreModel)},
 )
 async def submit_solo_score(
+    request: Request,
     background_task: BackgroundTasks,
     db: Database,
     beatmap_id: Annotated[int, Path(description="谱面 ID")],
@@ -1075,7 +1444,17 @@ async def submit_solo_score(
     redis: Redis,
     fetcher: Fetcher,
 ):
-    return await submit_score(background_task, info, token, current_user, db, redis, fetcher)
+    return await submit_score(
+        background_task,
+        info,
+        token,
+        current_user,
+        db,
+        redis,
+        fetcher,
+        request=request,
+        expected_beatmap_id=beatmap_id,
+    )
 
 
 @router.post(
@@ -1105,6 +1484,17 @@ async def create_playlist_score(
         gamemode = GameMode.from_int(ruleset_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid ruleset ID")
+
+    if current_user.id not in settings.client_check_exempt_user_ids:
+        _hdr_ok, _ = client_attestation.has_valid_torii_client_headers(
+            request.headers,
+            require_v2=settings.require_client_attestation,
+        )
+        if not _hdr_ok:
+            raise HTTPException(
+                status_code=403,
+                detail="Only the official Torii client is allowed to submit scores.",
+            )
 
     if not (
         client_version := await verification_service.validate_client_version(
@@ -1147,7 +1537,10 @@ async def create_playlist_score(
         raise HTTPException(status_code=403, detail="You are restricted from submitting multiplayer scores")
 
     # 确保谱面存在于数据库中，防止外键约束失败
-    await Beatmap.get_or_fetch(session, fetcher, bid=beatmap_id)
+    try:
+        await Beatmap.get_or_fetch(session, fetcher, bid=beatmap_id)
+    except (ValueError, LookupError):
+        raise HTTPException(status_code=404, detail="beatmap not found")
 
     user_id = current_user.id
 
@@ -1230,6 +1623,7 @@ async def create_playlist_score(
     responses={200: api_doc("单曲成绩提交结果。", ScoreModel)},
 )
 async def submit_playlist_score(
+    request: Request,
     background_task: BackgroundTasks,
     session: Database,
     room_id: int,
@@ -1260,6 +1654,8 @@ async def submit_playlist_score(
         session,
         redis,
         fetcher,
+        request=request,
+        expected_beatmap_id=item.beatmap_id if not item.freestyle else None,
     )
     await process_playlist_best_score(
         room_id,

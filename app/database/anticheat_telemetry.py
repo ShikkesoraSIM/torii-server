@@ -74,6 +74,12 @@ class UserAnticheatProfile(SQLModel, table=True):
     correlated_user_ids: list[int] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     banned_peer_ids: list[int] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
 
+    # Missing-replay & local-replay anomaly telemetry
+    no_replay_count: int = Field(default=0, sa_column=Column(Integer, nullable=False))
+    recovered_replay_count: int = Field(default=0, sa_column=Column(Integer, nullable=False))
+    local_missing_replay_count: int = Field(default=0, sa_column=Column(Integer, nullable=False))
+    no_replay_details: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+
     # Derived triage classification: clean | review | suspicious | critical
     risk_level: str = Field(default="clean", sa_column=Column(VARCHAR(24), nullable=False, index=True))
     risk_tags: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
@@ -181,6 +187,10 @@ async def ensure_phase2_anticheat_schema(engine) -> None:
         ("detected_drivers", "JSON NULL"),
         ("hid_devices", "JSON NULL"),
         ("watch_raw_hid", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("no_replay_count", "INT NOT NULL DEFAULT 0"),
+        ("recovered_replay_count", "INT NOT NULL DEFAULT 0"),
+        ("local_missing_replay_count", "INT NOT NULL DEFAULT 0"),
+        ("no_replay_details", "JSON NULL"),
     ]
     try:
         async with engine.begin() as conn:
@@ -202,7 +212,7 @@ async def ensure_phase2_anticheat_schema(engine) -> None:
                         logger.debug(f"Column {col_name} add skipped: {col_err}")
 
             # Backfill NULL JSON defaults if newly added
-            for json_col in ("otd_filter_details", "detected_drivers", "hid_devices"):
+            for json_col in ("otd_filter_details", "detected_drivers", "hid_devices", "no_replay_details"):
                 if json_col not in existing_cols:
                     try:
                         await conn.execute(

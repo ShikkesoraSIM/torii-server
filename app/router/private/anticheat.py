@@ -1004,6 +1004,10 @@ def _serialize_profile(
         "hw_evasion_verdict": prof.hw_evasion_verdict or "clean",
         "correlated_user_ids": prof.correlated_user_ids or [],
         "banned_peer_ids": prof.banned_peer_ids or [],
+        "no_replay_count": int(getattr(prof, "no_replay_count", 0) or 0),
+        "recovered_replay_count": int(getattr(prof, "recovered_replay_count", 0) or 0),
+        "local_missing_replay_count": int(getattr(prof, "local_missing_replay_count", 0) or 0),
+        "no_replay_details": list(getattr(prof, "no_replay_details", None) or []),
         "risk_level": prof.risk_level,
         "risk_tags": prof.risk_tags or [],
         "review_status": prof.review_status,
@@ -1072,9 +1076,12 @@ async def admin_anticheat_overview(
     otd_users = 0
     otd_flagged = 0
     multi_account_flagged = 0
+    no_replay_flagged = 0
+    local_missing_flagged = 0
     authguard_verified = 0
     watching_raw_hid = 0
     platforms: dict[str, int] = {}
+    no_replay_candidates: list[UserAnticheatProfile] = []
 
     for p in profiles:
         rl = p.risk_level if p.risk_level in by_risk else "clean"
@@ -1090,12 +1097,40 @@ async def admin_anticheat_overview(
             otd_flagged += 1
         if tags & {"banned_peer", "hw_evasion", "hw_review", "multi_account"}:
             multi_account_flagged += 1
+        nr_cnt = int(getattr(p, "no_replay_count", 0) or 0)
+        lm_cnt = int(getattr(p, "local_missing_replay_count", 0) or 0)
+        if nr_cnt > 0 or lm_cnt > 0 or (tags & {"local_replay_missing", "no_replay_spam"}):
+            no_replay_flagged += 1
+            no_replay_candidates.append(p)
+        if lm_cnt > 0:
+            local_missing_flagged += 1
         if p.authguard_verified:
             authguard_verified += 1
         if getattr(p, "watch_raw_hid", False):
             watching_raw_hid += 1
         plat = p.platform or "unknown"
         platforms[plat] = platforms.get(plat, 0) + 1
+
+    no_replay_candidates.sort(
+        key=lambda p: (
+            -int(getattr(p, "local_missing_replay_count", 0) or 0),
+            -int(getattr(p, "no_replay_count", 0) or 0),
+            -(p.last_seen_at.timestamp() if p.last_seen_at else 0),
+        )
+    )
+    top_nr_slice = no_replay_candidates[:12]
+    nr_user_map = await _load_user_map(session, [int(p.user_id) for p in top_nr_slice]) if top_nr_slice else {}
+    top_no_replay_users = [
+        {
+            "user_id": int(p.user_id),
+            "username": (nr_user_map.get(int(p.user_id)) or {}).get("username") or f"User #{p.user_id}",
+            "no_replay_count": int(getattr(p, "no_replay_count", 0) or 0),
+            "local_missing_replay_count": int(getattr(p, "local_missing_replay_count", 0) or 0),
+            "recovered_replay_count": int(getattr(p, "recovered_replay_count", 0) or 0),
+            "risk_level": p.risk_level,
+        }
+        for p in top_nr_slice
+    ]
 
     open_alerts = int(
         (
@@ -1141,6 +1176,9 @@ async def admin_anticheat_overview(
         "otd_users": otd_users,
         "otd_flagged": otd_flagged,
         "multi_account_flagged": multi_account_flagged,
+        "no_replay_flagged": no_replay_flagged,
+        "local_missing_flagged": local_missing_flagged,
+        "top_no_replay_users": top_no_replay_users,
         "authguard_verified": authguard_verified,
         "watching_raw_hid": watching_raw_hid,
         "raw_hid_scores": raw_hid_scores_count,
@@ -1177,16 +1215,25 @@ async def admin_anticheat_triage(
         "integrity": {"integrity_tamper", "integrity_warning", "authguard_trap", "authguard_hook", "authguard_signal"},
         "otd": {"otd_suspicious", "otd_banned", "otd_unknown_source", "otd_unsaved_ram", "virtual_hid_driver", "raw_hid_anomaly", "input_remapper"},
         "multi_account": {"banned_peer", "hw_evasion", "hw_review", "multi_account"},
+        "no_replay": {"local_replay_missing", "no_replay_spam"},
     }
     risk_order = {"critical": 3, "suspicious": 2, "review": 1, "clean": 0}
     q = search.strip().lower()
 
     filtered: list[UserAnticheatProfile] = []
     for p in profiles:
-        if risk == "flagged" and p.risk_level == "clean":
-            continue
-        elif risk in risk_order and p.risk_level != risk:
-            continue
+        nr_cnt = int(getattr(p, "no_replay_count", 0) or 0)
+        lm_cnt = int(getattr(p, "local_missing_replay_count", 0) or 0)
+        if category == "no_replay":
+            if nr_cnt <= 0 and lm_cnt <= 0 and not (set(p.risk_tags or []) & cat_tag_sets["no_replay"]):
+                continue
+            if risk in risk_order and p.risk_level != risk:
+                continue
+        else:
+            if risk == "flagged" and p.risk_level == "clean":
+                continue
+            elif risk in risk_order and p.risk_level != risk:
+                continue
 
         if review_status and review_status != "all":
             if review_status == "unresolved" and p.review_status == "reviewed":
@@ -1194,7 +1241,7 @@ async def admin_anticheat_triage(
             elif review_status != "unresolved" and p.review_status != review_status:
                 continue
 
-        if category in cat_tag_sets:
+        if category in cat_tag_sets and category != "no_replay":
             if not (set(p.risk_tags or []) & cat_tag_sets[category]):
                 continue
 
@@ -1206,12 +1253,21 @@ async def admin_anticheat_triage(
 
         filtered.append(p)
 
-    filtered.sort(
-        key=lambda p: (
-            -risk_order.get(p.risk_level, 0),
-            -(p.last_seen_at.timestamp() if p.last_seen_at else 0),
+    if category == "no_replay":
+        filtered.sort(
+            key=lambda p: (
+                -int(getattr(p, "local_missing_replay_count", 0) or 0),
+                -int(getattr(p, "no_replay_count", 0) or 0),
+                -risk_order.get(p.risk_level, 0),
+            )
         )
-    )
+    else:
+        filtered.sort(
+            key=lambda p: (
+                -risk_order.get(p.risk_level, 0),
+                -(p.last_seen_at.timestamp() if p.last_seen_at else 0),
+            )
+        )
     total = len(filtered)
     page_items = filtered[offset : offset + limit]
 
@@ -1868,7 +1924,18 @@ async def admin_anticheat_backfill_profiles(
 ) -> dict[str, Any]:
     await require_admin(session, user_and_token)
     count = await _ac_telemetry.backfill_profiles_from_redis(redis, session, limit=limit)
-    return {"backfilled": count}
+    nr_res = await _ac_telemetry.backfill_no_replay_metrics(session, lookback_days=30)
+    return {"backfilled": count, **nr_res}
+
+
+@router.post("/admin/anticheat/backfill-no-replays", tags=["Admin Anti-cheat"])
+async def admin_anticheat_backfill_no_replays(
+    session: Database,
+    user_and_token: Annotated[UserAndToken, Security(get_client_user_and_token)],
+    days: Annotated[int, Query(ge=1, le=180)] = 30,
+) -> dict[str, Any]:
+    await require_admin(session, user_and_token)
+    return await _ac_telemetry.backfill_no_replay_metrics(session, lookback_days=days)
 
 
 def _serialize_otd_sample(row: OtdPluginSample) -> dict[str, Any]:

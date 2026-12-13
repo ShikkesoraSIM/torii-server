@@ -391,6 +391,18 @@ def compute_risk(
     if preserve_raw_hid_tag and "raw_hid_anomaly" in (profile.risk_tags or []):
         bump("suspicious", "raw_hid_anomaly")
 
+    local_miss_cnt = int(getattr(profile, "local_missing_replay_count", 0) or 0)
+    no_rep_cnt = int(getattr(profile, "no_replay_count", 0) or 0)
+    if local_miss_cnt >= 2:
+        bump("critical", "local_replay_missing")
+    elif local_miss_cnt == 1:
+        bump("suspicious", "local_replay_missing")
+
+    if no_rep_cnt >= 5:
+        bump("suspicious", "no_replay_spam")
+    elif no_rep_cnt >= 2:
+        bump("review", "no_replay_spam")
+
     if profile.hw_evasion_score >= 70:
         bump("critical", "hw_evasion")
     elif profile.hw_evasion_score >= 35:
@@ -1336,3 +1348,229 @@ async def ingest_otd_plugin_sample(
     if catalog_mutated:
         await recompute_all_profile_risks(db)
     return result_dto
+
+
+async def refresh_user_no_replay_metrics(
+    db: "AsyncSession",
+    user_id: int,
+    lookback_days: int = 30,
+) -> UserAnticheatProfile:
+    """Recompute unsubmitted-replay count and recent details for user_id while preserving local_missing flags."""
+    from datetime import timedelta
+    from app.database.beatmap import Beatmap
+    from app.database.score import Score
+
+    now = utcnow()
+    cutoff = now - timedelta(days=max(1, int(lookback_days)))
+
+    prof = await db.get(UserAnticheatProfile, int(user_id))
+    if prof is None:
+        prof = UserAnticheatProfile(
+            user_id=int(user_id),
+            last_seen_at=now,
+            updated_at=now,
+        )
+        db.add(prof)
+
+    prev_local_map: dict[int, dict[str, Any]] = {}
+    for item in (prof.no_replay_details or []):
+        if isinstance(item, dict) and item.get("score_id") and item.get("local_missing"):
+            prev_local_map[int(item["score_id"])] = item
+
+    total_no_rep = int(
+        (
+            await db.exec(
+                select(col(Score.id))
+                .join(Beatmap, Beatmap.id == Score.beatmap_id)
+                .where(
+                    Score.user_id == int(user_id),
+                    col(Score.passed).is_(True),
+                    col(Score.has_replay).is_(False),
+                    Score.ended_at >= cutoff,
+                )
+            )
+        ).all().__len__()
+    )
+
+    recent_rows = (
+        await db.exec(
+            select(Score)
+            .where(
+                Score.user_id == int(user_id),
+                col(Score.passed).is_(True),
+                col(Score.has_replay).is_(False),
+                Score.ended_at >= cutoff,
+            )
+            .order_by(col(Score.id).desc())
+            .limit(20)
+        )
+    ).all()
+
+    details: list[dict[str, Any]] = []
+    seen_sids: set[int] = set()
+    for sc in recent_rows:
+        sid = int(sc.id)
+        seen_sids.add(sid)
+        prev = prev_local_map.get(sid)
+        mod_acrs = [
+            str(m.get("acronym"))
+            for m in (sc.mods or [])
+            if isinstance(m, dict) and m.get("acronym")
+        ]
+        details.append({
+            "score_id": sid,
+            "beatmap_id": int(sc.beatmap_id),
+            "gamemode": str(sc.gamemode.value if hasattr(sc.gamemode, "value") else sc.gamemode),
+            "total_score": int(sc.total_score or 0),
+            "max_combo": int(sc.max_combo or 0),
+            "accuracy": round(float(sc.accuracy or 0.0), 4),
+            "mods": mod_acrs,
+            "ended_at": sc.ended_at.isoformat() if sc.ended_at else None,
+            "local_missing": bool(prev.get("local_missing", False)) if prev else False,
+            "local_reason": prev.get("local_reason") if prev else None,
+            "local_checks": int(prev.get("local_checks", 0)) if prev else 0,
+        })
+
+    # Keep any older local_missing anomaly entries still unrecovered
+    for sid, prev in prev_local_map.items():
+        if sid not in seen_sids and len(details) < 24:
+            sc_chk = await db.get(Score, sid)
+            if sc_chk is not None and not sc_chk.has_replay:
+                details.append(prev)
+
+    local_missing_cnt = sum(1 for d in details if d.get("local_missing"))
+    prof.no_replay_count = total_no_rep
+    prof.local_missing_replay_count = max(int(prof.local_missing_replay_count or 0) if not recent_rows and prev_local_map else 0, local_missing_cnt)
+    prof.no_replay_details = details
+
+    cat_rows = (await db.exec(select(OtdPluginCatalog))).all()
+    status_map = {r.plugin_key: r.status for r in cat_rows}
+    prev_risk = prof.risk_level
+    new_risk, new_tags = compute_risk(prof, status_map)
+    prof.risk_level = new_risk
+    prof.risk_tags = new_tags
+    if _RISK_ORDER.get(new_risk, 0) > _RISK_ORDER.get(prev_risk, 0) and prof.review_status == "reviewed":
+        prof.review_status = "open"
+    prof.updated_at = now
+    await db.commit()
+    return prof
+
+
+async def record_local_missing_replay(
+    db: "AsyncSession",
+    user_id: int,
+    score_id: int,
+    reason: str,
+) -> UserAnticheatProfile:
+    """Flag that a score missing a Spectator replay ALSO had no local replay file on the player's PC."""
+    prof = await refresh_user_no_replay_metrics(db, user_id)
+    now = utcnow()
+    clean_reason = (reason or "not_found_locally").strip()[:80]
+    details = list(prof.no_replay_details or [])
+    matched = False
+    newly_flagged = False
+    for d in details:
+        if int(d.get("score_id") or 0) == int(score_id):
+            matched = True
+            if not d.get("local_missing"):
+                newly_flagged = True
+            d["local_missing"] = True
+            d["local_reason"] = clean_reason
+            d["local_checks"] = int(d.get("local_checks") or 0) + 1
+            break
+
+    if not matched:
+        newly_flagged = True
+        details.insert(0, {
+            "score_id": int(score_id),
+            "beatmap_id": None,
+            "gamemode": "osu",
+            "total_score": 0,
+            "max_combo": 0,
+            "accuracy": 0.0,
+            "mods": [],
+            "ended_at": now.isoformat(),
+            "local_missing": True,
+            "local_reason": clean_reason,
+            "local_checks": 1,
+        })
+
+    prof.no_replay_details = details[:24]
+    if newly_flagged:
+        prof.local_missing_replay_count = max(
+            int(prof.local_missing_replay_count or 0) + 1,
+            sum(1 for d in prof.no_replay_details if d.get("local_missing")),
+        )
+    else:
+        prof.local_missing_replay_count = max(
+            int(prof.local_missing_replay_count or 0),
+            sum(1 for d in prof.no_replay_details if d.get("local_missing")),
+        )
+
+    cat_rows = (await db.exec(select(OtdPluginCatalog))).all()
+    status_map = {r.plugin_key: r.status for r in cat_rows}
+    prev_risk = prof.risk_level
+    new_risk, new_tags = compute_risk(prof, status_map)
+    prof.risk_level = new_risk
+    prof.risk_tags = new_tags
+    if _RISK_ORDER.get(new_risk, 0) > _RISK_ORDER.get(prev_risk, 0) and prof.review_status == "reviewed":
+        prof.review_status = "open"
+    prof.updated_at = now
+    await db.commit()
+    return prof
+
+
+async def record_recovered_replay(
+    db: "AsyncSession",
+    user_id: int,
+    score_id: int,
+) -> UserAnticheatProfile:
+    """Increment recovered_replay_count and clear score_id from missing-replay details."""
+    prof = await db.get(UserAnticheatProfile, int(user_id))
+    now = utcnow()
+    if prof is None:
+        prof = UserAnticheatProfile(user_id=int(user_id), last_seen_at=now, updated_at=now)
+        db.add(prof)
+    prof.recovered_replay_count = int(prof.recovered_replay_count or 0) + 1
+    cleaned_details = [
+        d for d in (prof.no_replay_details or [])
+        if int(d.get("score_id") or 0) != int(score_id)
+    ]
+    prof.no_replay_details = cleaned_details
+    prof.local_missing_replay_count = sum(1 for d in cleaned_details if d.get("local_missing"))
+    await db.commit()
+    return await refresh_user_no_replay_metrics(db, user_id)
+
+
+async def backfill_no_replay_metrics(db: "AsyncSession", lookback_days: int = 30) -> dict[str, int]:
+    """Scan recent passed no-replay scores across all users and populate UserAnticheatProfile counters."""
+    from datetime import timedelta
+    from app.database.score import Score
+    from sqlmodel import func
+
+    cutoff = utcnow() - timedelta(days=max(1, int(lookback_days)))
+    rows = (
+        await db.exec(
+            select(Score.user_id, func.count(Score.id))
+            .where(
+                col(Score.passed).is_(True),
+                col(Score.has_replay).is_(False),
+                Score.ended_at >= cutoff,
+            )
+            .group_by(Score.user_id)
+        )
+    ).all()
+
+    users_updated = 0
+    total_missing = 0
+    for uid_val, cnt_val in rows:
+        if not uid_val:
+            continue
+        total_missing += int(cnt_val or 0)
+        await refresh_user_no_replay_metrics(db, int(uid_val), lookback_days=lookback_days)
+        users_updated += 1
+
+    return {
+        "users_with_missing_replays": users_updated,
+        "total_missing_replays": total_missing,
+    }

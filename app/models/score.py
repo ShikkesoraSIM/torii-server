@@ -1,6 +1,6 @@
 from enum import Enum
 import json
-from typing import NamedTuple, TypedDict, cast
+from typing import Any, NamedTuple, TypedDict, cast
 
 from app.config import settings
 from app.path import STATIC_DIR
@@ -299,6 +299,7 @@ class SoloScoreSubmissionInfo(BaseModel):
     # timestamps de cada pausa en medio de la play (los manda el cliente). los
     # usamos para el conteo de pausas y el nerf de pp por pausar.
     pauses: list[int] = Field(default_factory=list)
+    torii_raw_input: dict[str, Any] | None = Field(default=None)
 
     @field_validator("mods", mode="after")
     @classmethod
